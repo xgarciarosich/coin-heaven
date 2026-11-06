@@ -26,6 +26,57 @@ interface MockLine {
   debtMinor: number;
 }
 let sampleLoaded = false;
+type MockDeal = { id: number; name: string; status: string; inputs: Record<string, unknown>; updatedAt: string };
+const mockDealInputs = {
+  priceMinor: 18_500_000, purchaseTaxBps: 700, otherClosingBps: 250, renovationMinor: 1_500_000,
+  otherUpfrontMinor: 0, monthlyRentMinor: 95_000, vacancyBps: 500, mgmtFeeBps: 800, maintenanceBps: 500,
+  propertyTaxYearlyMinor: 45_000, rentalTaxBps: 1_900,
+  costs: [{ name: "Home insurance", amountMinor: 32_000, per: "year" }, { name: "Community fees", amountMinor: 6_500, per: "month" }],
+  loanBps: 7_000, rateBps: 320, termMonths: 300, appreciationBps: 200, growthBps: 200, holdYears: 10, notes: "",
+};
+const mockTargets = { netYieldBps: 500, cashOnCashBps: 600, cashflowMonthlyMinor: 0, dscrX100: 125, irrBps: 800 };
+const mockDeals: MockDeal[] = [
+  { id: 1, name: "Two-bed near the station", status: "considering", inputs: mockDealInputs, updatedAt: "2026-11-01T10:00:00Z" },
+  { id: 2, name: "Studio, needs work", status: "saved", inputs: { ...mockDealInputs, priceMinor: 9_500_000, monthlyRentMinor: 62_000, renovationMinor: 3_000_000, costs: [] }, updatedAt: "2026-10-20T10:00:00Z" },
+];
+/** A rough stand-in for the Rust evaluation, enough to see the screen move. */
+function mockEvaluate(i: Record<string, number | unknown>) {
+  const n = (k: string) => (i[k] as number) ?? 0;
+  const price = n("priceMinor");
+  const closing = Math.round((price * (n("purchaseTaxBps") + n("otherClosingBps"))) / 1e4) + n("otherUpfrontMinor");
+  const total = price + closing + n("renovationMinor");
+  const loan = Math.round((price * n("loanBps")) / 1e4);
+  const r = n("rateBps") / 1e4 / 12;
+  const k = n("termMonths") || 1;
+  const pay = loan === 0 ? 0 : Math.round(r === 0 ? loan / k : (loan * r) / (1 - (1 + r) ** -k));
+  const gross = n("monthlyRentMinor") * 12;
+  const collected = Math.round((gross * (1e4 - n("vacancyBps"))) / 1e4);
+  const extra = ((i.costs as { amountMinor: number; per: string }[]) ?? []).reduce((a, c) => a + c.amountMinor * (c.per === "month" ? 12 : 1), 0);
+  const running = Math.round((collected * (n("mgmtFeeBps") + n("maintenanceBps"))) / 1e4) + n("propertyTaxYearlyMinor") + extra;
+  const noi = collected - running;
+  const interest = Math.round(loan * (n("rateBps") / 1e4));
+  const tax = Math.round((Math.max(0, noi - interest) * n("rentalTaxBps")) / 1e4);
+  const cf = noi - pay * 12 - tax;
+  const equity = total - loan;
+  const years = n("holdYears") || 1;
+  const value = Math.round(price * (1 + n("appreciationBps") / 1e4) ** years);
+  return {
+    purchaseTaxMinor: Math.round((price * n("purchaseTaxBps")) / 1e4), otherClosingMinor: closing - Math.round((price * n("purchaseTaxBps")) / 1e4),
+    totalCostMinor: total, loanMinor: loan, equityMinor: equity,
+    rentCollectedMonthlyMinor: Math.round(collected / 12), runningCostsMonthlyMinor: Math.round(running / 12),
+    mortgageMonthlyMinor: pay, taxMonthlyMinor: Math.round(tax / 12), cashflowMonthlyMinor: Math.round(cf / 12),
+    grossRentYearlyMinor: gross, noiYearlyMinor: noi, cashflowYearlyMinor: cf,
+    grossYieldBps: total > 0 ? Math.round((gross / total) * 1e4) : null,
+    netYieldBps: total > 0 ? Math.round((noi / total) * 1e4) : null,
+    cashOnCashBps: equity > 0 ? Math.round((cf / equity) * 1e4) : null,
+    dscrX100: pay > 0 ? Math.round((noi / (pay * 12)) * 100) : null,
+    breakevenOccupancyBps: gross > 0 ? Math.round(((running + pay * 12) / gross) * 1e4) : null,
+    paybackYearsX10: cf > 0 && equity > 0 ? Math.round((equity / cf) * 10) : null,
+    valueAtEndMinor: value, loanLeftMinor: Math.round(loan * 0.8), profitMinor: Math.round(value - total + cf * years),
+    irrBps: equity > 0 ? Math.round(((value - loan * 0.8 + cf * years) / equity) ** (1 / years) * 1e4 - 1e4) : null,
+    equityMultipleX100: equity > 0 ? Math.round(((value - loan * 0.8 + cf * years) / equity) * 100) : null,
+  };
+}
 const mockNotRecurring = new Set<string>();
 interface MockPlanItem { kind: "income" | "expense"; name: string; amountMinor: number; owner?: "shared" | "a" | "b" }
 const mockSetups = new Map<string, Record<string, string | number>>();
@@ -574,7 +625,7 @@ export const mockResponses: Record<string, (args?: never) => unknown> = {
     country: "Spain",
     modules: {
       import: true, ledger: true, wealth: true, fire: true,
-      simulator: true, assistant: true,
+      simulator: true, deals: true, assistant: true,
     },
   }),
   settings_save: () => undefined,
@@ -656,6 +707,35 @@ export const mockResponses: Record<string, (args?: never) => unknown> = {
       make(7, "Leisure & travel", "expense", "#a855f7", 360000, { 8: 120000 }, (m) => (m === 8 ? 131000 : 14000 + m * 900)),
     ];
   },
+  deal_list: () => ({
+    deals: [...mockDeals].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).map((d) => ({ ...d, result: mockEvaluate(d.inputs) })),
+    targets: mockTargets,
+  }),
+  deal_evaluate: ((a: { inputs: Record<string, unknown> }) => mockEvaluate(a.inputs)) as never,
+  deal_save: ((a: { id: number | null; name: string; status: string; inputs: Record<string, unknown> }) => {
+    const now = new Date().toISOString();
+    const found = mockDeals.find((d) => d.id === a.id);
+    if (found) Object.assign(found, { name: a.name, status: a.status, inputs: a.inputs, updatedAt: now });
+    else mockDeals.push({ id: (a.id = Math.max(0, ...mockDeals.map((d) => d.id)) + 1), name: a.name, status: a.status, inputs: a.inputs, updatedAt: now });
+    return a.id;
+  }) as never,
+  deal_set_status: ((a: { id: number; status: string }) => {
+    const d = mockDeals.find((x) => x.id === a.id);
+    if (d) d.status = a.status;
+  }) as never,
+  deal_delete: ((a: { id: number }) => {
+    const at = mockDeals.findIndex((d) => d.id === a.id);
+    if (at >= 0) mockDeals.splice(at, 1);
+  }) as never,
+  deal_duplicate: ((a: { id: number; name: string }) => {
+    const d = mockDeals.find((x) => x.id === a.id);
+    const id = Math.max(0, ...mockDeals.map((x) => x.id)) + 1;
+    if (d) mockDeals.push({ ...d, id, name: a.name, status: "considering", updatedAt: new Date().toISOString() });
+    return id;
+  }) as never,
+  deal_set_targets: ((a: { targets: typeof mockTargets }) => {
+    Object.assign(mockTargets, a.targets);
+  }) as never,
   plan_list: () =>
     [...mockPlans.entries()]
       .sort(([a], [b]) => a.localeCompare(b))

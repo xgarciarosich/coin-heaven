@@ -664,6 +664,7 @@ export interface ModuleToggles {
   wealth: boolean;
   fire: boolean;
   simulator: boolean;
+  deals: boolean;
   assistant: boolean;
 }
 
@@ -1165,4 +1166,87 @@ export interface PriceProposal {
   /** The words the price was read from, checked against the search results. */
   evidence?: string | null;
   note: string | null;
+}
+
+/** An extra recurring cost on a property: insurance, community fees… */
+export interface DealCost {
+  name: string;
+  amountMinor: number;
+  per: "month" | "year";
+}
+
+/** Everything entered about a property being assessed. */
+export interface DealInputs {
+  priceMinor: number;
+  purchaseTaxBps: number;
+  otherClosingBps: number;
+  renovationMinor: number;
+  otherUpfrontMinor: number;
+  monthlyRentMinor: number;
+  vacancyBps: number;
+  mgmtFeeBps: number;
+  maintenanceBps: number;
+  propertyTaxYearlyMinor: number;
+  rentalTaxBps: number;
+  costs: DealCost[];
+  loanBps: number;
+  rateBps: number;
+  termMonths: number;
+  appreciationBps: number;
+  growthBps: number;
+  holdYears: number;
+  notes: string;
+}
+
+/** What a deal comes to. Yardsticks are null when they cannot be worked out. */
+export interface DealResult {
+  purchaseTaxMinor: number;
+  otherClosingMinor: number;
+  totalCostMinor: number;
+  loanMinor: number;
+  equityMinor: number;
+  rentCollectedMonthlyMinor: number;
+  runningCostsMonthlyMinor: number;
+  mortgageMonthlyMinor: number;
+  taxMonthlyMinor: number;
+  cashflowMonthlyMinor: number;
+  grossRentYearlyMinor: number;
+  noiYearlyMinor: number;
+  cashflowYearlyMinor: number;
+  grossYieldBps: number | null;
+  netYieldBps: number | null;
+  cashOnCashBps: number | null;
+  dscrX100: number | null;
+  breakevenOccupancyBps: number | null;
+  paybackYearsX10: number | null;
+  valueAtEndMinor: number;
+  loanLeftMinor: number;
+  profitMinor: number;
+  irrBps: number | null;
+  equityMultipleX100: number | null;
+}
+
+export type DealStatus = "considering" | "saved" | "discarded";
+
+export interface Deal {
+  id: number;
+  name: string;
+  status: DealStatus;
+  inputs: DealInputs;
+  result: DealResult | null;
+  updatedAt: string;
+}
+
+/** What a deal has to reach to count as good; drives the green/amber/red. */
+export interface DealTargets {
+  netYieldBps: number;
+  cashOnCashBps: number;
+  cashflowMonthlyMinor: number;
+  dscrX100: number;
+  irrBps: number;
+}
+
+export interface DealBook {
+  deals: Deal[];
+  targets: DealTargets;
 }

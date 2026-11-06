@@ -6,6 +6,7 @@ import { I18nProvider, initialLang, rememberLang, useT, type Lang } from "@/lib/
 import type { AppSettings, AppStatus, SimParams, UnlockStatus } from "@/lib/types";
 import { Sidebar, visibleTabs, type Tab } from "@/components/Sidebar";
 import { SimulatorView } from "@/features/simulator/SimulatorView";
+import { DealsView } from "@/features/deals/DealsView";
 import { SetupGate } from "@/features/setup/SetupGate";
 import { LedgerView } from "@/features/ledger/LedgerView";
 import { WealthView } from "@/features/wealth/WealthView";
@@ -167,6 +168,8 @@ export default function App() {
       <main key={privacy ? "hidden" : "shown"} className="flex-1 overflow-y-auto">
         {tab === "simulator" ? (
           defaults ? <SimulatorView initial={defaults} /> : <Waiting />
+        ) : tab === "deals" ? (
+          <DealsView />
         ) : tab === "events" ? (
           <LedgerView modules={settings?.modules ?? null} />
         ) : tab === "wealth" ? (

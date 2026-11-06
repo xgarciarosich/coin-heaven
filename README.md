@@ -40,6 +40,10 @@ open so you can see exactly what it does.
   withdrawals, a pension bridge, and what would bring the date forward.
 - **Property simulator.** Each property with its own price, rent, purchase tax
   and mortgage, checked against your cash and what a bank would lend.
+- **Opportunities.** Assess a property before buying it: price, purchase tax,
+  renovation, rent, running costs of your own choosing and a mortgage, worked
+  into net cash flow, yields and a return. Keep the good ones, put the rest
+  aside, and set what counts as good.
 - **An assistant, if you want one.** It can answer questions about your own
   finances using a model on your own computer (through
   [Ollama](https://ollama.com)). It is off until you turn it on, it is only

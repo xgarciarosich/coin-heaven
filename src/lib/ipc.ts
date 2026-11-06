@@ -7,6 +7,11 @@
  */
 import { invoke } from "@tauri-apps/api/core";
 import type {
+  DealBook,
+  DealInputs,
+  DealResult,
+  DealStatus,
+  DealTargets,
   AppErrorPayload,
   AppStatus,
   Balances,
@@ -114,6 +119,14 @@ async function call<T>(cmd: string, args?: Record<string, unknown>): Promise<T> 
 
 export const api = {
   appStatus: () => call<AppStatus>("app_status"),
+  dealList: () => call<DealBook>("deal_list"),
+  dealEvaluate: (inputs: DealInputs) => call<DealResult>("deal_evaluate", { inputs }),
+  dealSave: (id: number | null, name: string, status: DealStatus, inputs: DealInputs) =>
+    call<number>("deal_save", { id, name, status, inputs }),
+  dealSetStatus: (id: number, status: DealStatus) => call<void>("deal_set_status", { id, status }),
+  dealDelete: (id: number) => call<void>("deal_delete", { id }),
+  dealDuplicate: (id: number, name: string) => call<number>("deal_duplicate", { id, name }),
+  dealSetTargets: (targets: DealTargets) => call<void>("deal_set_targets", { targets }),
   simDefaults: () => call<SimParams>("sim_defaults"),
   simRun: (params: SimParams) => call<SimResult>("sim_run", { params }),
   simListScenarios: () =>

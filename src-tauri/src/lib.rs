@@ -9,6 +9,7 @@ pub mod bootstrap;
 pub mod commands;
 pub mod currency;
 pub mod db;
+pub mod deals;
 pub mod error;
 pub mod fire;
 pub mod i18n;
@@ -56,6 +57,13 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             commands::app_status,
+            commands::deals::deal_list,
+            commands::deals::deal_evaluate,
+            commands::deals::deal_save,
+            commands::deals::deal_set_status,
+            commands::deals::deal_delete,
+            commands::deals::deal_duplicate,
+            commands::deals::deal_set_targets,
             commands::sim_defaults,
             commands::sim_run,
             commands::pii_preview,

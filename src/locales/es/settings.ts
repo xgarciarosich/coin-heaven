@@ -12,6 +12,7 @@ export const settings: Dict["settings"] = {
     wealth: ["Patrimonio", "Lo que tienes y lo que debes, tu cartera y las clases de activo."],
     fire: ["FIRE", "Cuándo trabajar pasa a ser opcional y qué lo adelantaría."],
     simulator: ["Simulador inmobiliario", "Tu plan para comprar y alquilar: qué compras, cuándo y si salen las cuentas."],
+    deals: ["Oportunidades", "Inmuebles que estás estudiando: lo que costarían, rentarían y devolverían, guardados o descartados."],
     assistant: ["Asistente", "Un chat sobre tus finanzas, con el modelo que elijas."],
   },
   shown: "Visible",

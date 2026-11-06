@@ -8,6 +8,7 @@ import {
   Lock,
   Moon,
   Receipt,
+  SearchCheck,
   Settings as SettingsIcon,
   ShieldAlert,
   Sun,
@@ -20,6 +21,7 @@ import type { AppStatus, ModuleToggles } from "@/lib/types";
 
 export type Tab =
   | "simulator"
+  | "deals"
   | "events"
   | "wealth"
   | "fire"
@@ -41,6 +43,7 @@ const NAV: {
   { id: "wealth", label: "wealth", icon: Landmark, modules: ["wealth"] },
   { id: "fire", label: "fire", icon: Flame, modules: ["fire"] },
   { id: "simulator", label: "simulator", icon: Building2, modules: ["simulator"] },
+  { id: "deals", label: "deals", icon: SearchCheck, modules: ["deals"] },
   { id: "assistant", label: "assistant", icon: Bot, modules: ["assistant"] },
   { id: "settings", label: "settings", icon: SettingsIcon, modules: [] },
 ];

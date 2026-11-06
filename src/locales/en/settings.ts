@@ -10,6 +10,7 @@ export const settings = {
     wealth: ["Net worth", "What you own and owe, your portfolio and its asset classes."],
     fire: ["Independence", "When work becomes optional, and what would bring it forward."],
     simulator: ["Real estate simulator", "Your buy-to-let plan: what you buy, when, and whether the numbers work."],
+    deals: ["Opportunities", "Properties you are looking at: what they would cost, earn and return, kept or put aside."],
     assistant: ["Assistant", "A chat about your own finances, answered by the model you choose."],
   } as Record<string, [string, string]>,
   shown: "Shown",

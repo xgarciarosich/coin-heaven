@@ -71,7 +71,9 @@ jobs:
             `aarch64`, Intel is `x64`). These builds are not signed with a paid
             Apple certificate, so macOS may say the app cannot be opened. Open
             System Settings, then Privacy & Security, and choose **Open
-            Anyway**.
+            Anyway**. If it says the app is "damaged", run
+            `xattr -dr com.apple.quarantine "/Applications/Coin Heaven.app"`
+            in Terminal and open it again. Drag it into Applications first.
 
             **Windows**: the installer is not signed with a paid certificate,
             so SmartScreen shows a blue warning on first run. Choose **More

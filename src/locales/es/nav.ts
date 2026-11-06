@@ -5,6 +5,7 @@ export const nav: Dict["nav"] = {
   wealth: "Patrimonio",
   fire: "FIRE",
   simulator: "Simulador",
+  deals: "Oportunidades",
   assistant: "Asistente",
   settings: "Ajustes",
   tagline: "Patrimonio e inmuebles",

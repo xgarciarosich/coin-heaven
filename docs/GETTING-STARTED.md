@@ -21,7 +21,17 @@ system will warn you the first time:
 
 - **macOS**: if it says the app "can't be opened", open **System Settings →
   Privacy & Security**, scroll to the message about Coin Heaven and click
-  **Open Anyway**.
+  **Open Anyway**. If it says the app is **"damaged"** or macOS offers no
+  "Open Anyway", the download is fine: macOS has flagged it because it was not
+  made by a registered developer. Clear the flag in Terminal, then open it
+  again:
+
+  ```bash
+  xattr -dr com.apple.quarantine "/Applications/Coin Heaven.app"
+  ```
+
+  Drag the app into **Applications** first, and eject the disk image; running it
+  from inside the disk image fails the next time the image is gone.
 - **Windows**: SmartScreen says "Windows protected your PC". Click **More info**,
   then **Run anyway**.
 
@@ -105,6 +115,7 @@ remove it again from the same place.
 | **Net worth** | What you own and owe on any date, a portfolio, and its return |
 | **Independence** | When work could become optional, and what moves that date |
 | **Simulator** | A property plan you write yourself |
+| **Opportunities** | Properties you are looking at: cost, cash flow and return, kept or put aside |
 | **Assistant** | Questions about your finances (optional, see below) |
 
 ## 6. Optional: use an AI model that stays on your machine

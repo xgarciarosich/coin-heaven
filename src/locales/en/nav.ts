@@ -3,6 +3,7 @@ export const nav = {
   wealth: "Net worth",
   fire: "Independence",
   simulator: "Simulator",
+  deals: "Opportunities",
   assistant: "Assistant",
   settings: "Settings",
   tagline: "Wealth & property",

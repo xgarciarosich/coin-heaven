@@ -17,12 +17,19 @@ pub struct ModuleToggles {
     pub wealth: bool,
     pub fire: bool,
     pub simulator: bool,
+    pub deals: bool,
     pub assistant: bool,
 }
 
 impl ModuleToggles {
     fn any_enabled(&self) -> bool {
-        self.import || self.ledger || self.wealth || self.fire || self.simulator || self.assistant
+        self.import
+            || self.ledger
+            || self.wealth
+            || self.fire
+            || self.simulator
+            || self.deals
+            || self.assistant
     }
 }
 
@@ -122,6 +129,7 @@ pub fn settings_get(state: State<'_, AppState>) -> AppResult<AppSettings> {
                 wealth: get_bool(c, "modules.wealth.enabled", true),
                 fire: get_bool(c, "modules.fire.enabled", true),
                 simulator: get_bool(c, "modules.simulator.enabled", true),
+                deals: get_bool(c, "modules.deals.enabled", true),
                 assistant: get_bool(c, "modules.assistant.enabled", true),
             },
         })
@@ -181,6 +189,7 @@ pub fn settings_save(state: State<'_, AppState>, settings: AppSettings) -> AppRe
         put(c, "modules.wealth.enabled", &m.wealth.into())?;
         put(c, "modules.fire.enabled", &m.fire.into())?;
         put(c, "modules.simulator.enabled", &m.simulator.into())?;
+        put(c, "modules.deals.enabled", &m.deals.into())?;
         put(c, "modules.assistant.enabled", &m.assistant.into())?;
         Ok(())
     })?;

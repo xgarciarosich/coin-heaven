@@ -452,6 +452,66 @@ const CATALOGUE: &[(&str, &str)] = &[
         "the workbook has no readable sheet",
         "el archivo no tiene ninguna hoja que se pueda leer",
     ),
+    // --- real-estate deals -----------------------------------------------
+    ("a deal needs a name", "un inmueble necesita un nombre"),
+    (
+        "a deal's name is too long",
+        "el nombre del inmueble es demasiado largo",
+    ),
+    (
+        "a deal is being considered, saved or discarded",
+        "un inmueble está en estudio, guardado o descartado",
+    ),
+    ("the notes are too long", "las notas son demasiado largas"),
+    (
+        "cannot read a saved deal: {}",
+        "no se puede leer un inmueble guardado: {}",
+    ),
+    (
+        "cannot save a deal: {}",
+        "no se puede guardar el inmueble: {}",
+    ),
+    (
+        "cannot save the targets: {}",
+        "no se pueden guardar los objetivos: {}",
+    ),
+    ("that deal no longer exists", "ese inmueble ya no existe"),
+    (
+        "an amount must be zero or more, and not absurdly large",
+        "un importe debe ser cero o más, y no desorbitado",
+    ),
+    (
+        "a percentage must be between 0 and 100",
+        "un porcentaje debe estar entre 0 y 100",
+    ),
+    (
+        "the price must be more than zero",
+        "el precio debe ser mayor que cero",
+    ),
+    (
+        "the mortgage rate must be between 0 and 30 %",
+        "el tipo de la hipoteca debe estar entre 0 y 30 %",
+    ),
+    (
+        "the loan term must be between 1 month and 50 years",
+        "el plazo del préstamo debe estar entre 1 mes y 50 años",
+    ),
+    (
+        "the holding period must be between 1 and 50 years",
+        "el periodo de tenencia debe estar entre 1 y 50 años",
+    ),
+    (
+        "a yearly rise must be between -20 and 30 %",
+        "una subida anual debe estar entre -20 y 30 %",
+    ),
+    (
+        "a deal can have at most 50 extra costs",
+        "un inmueble admite como máximo 50 gastos extra",
+    ),
+    (
+        "a cost is paid monthly or yearly, not {}",
+        "un gasto es mensual o anual, no {}",
+    ),
     // --- scenarios, settings, categories ---------------------------------
     (
         "scenario name is required",

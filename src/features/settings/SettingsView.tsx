@@ -31,6 +31,7 @@ const MODULES: (keyof ModuleToggles)[] = [
   "wealth",
   "fire",
   "simulator",
+  "deals",
   "assistant",
 ];
 
