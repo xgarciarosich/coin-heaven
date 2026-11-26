@@ -164,6 +164,11 @@ const mockCategories = [
     { id: 7, parentId: null, name: "Leisure & travel", kind: "expense", color: "#a855f7", sortOrder: 70, txnCount: 31 },
 ];
 
+const mockTags: { id: number; name: string; color: string | null }[] = [
+  { id: 1, name: "Eating out", color: null },
+  { id: 2, name: "Work expense", color: null },
+];
+
 export const mockParams: SimParams = {
   horizonYears: 10,
   startMonth: null,
@@ -416,6 +421,21 @@ export const mockResponses: Record<string, (args?: never) => unknown> = {
   category_list: () => [...mockCategories].sort((a, b) => a.sortOrder - b.sortOrder),
   event_save: () => 2,
   txn_create: () => 9999,
+  tag_list: () => mockTags.map((g) => ({ ...g, txnCount: g.id === 1 ? 10 : 1 })),
+  tag_save: (args?: { name?: string }) => {
+    const found = mockTags.find((g) => g.name.toLowerCase() === (args?.name ?? "").trim().toLowerCase());
+    if (found) return found.id;
+    const id = mockTags.length + 1;
+    mockTags.push({ id, name: (args?.name ?? "").trim(), color: null });
+    return id;
+  },
+  tag_delete: () => undefined,
+  txn_tag_set: () => undefined,
+  txn_split_get: () => [
+    { amountMinor: -2000, categoryId: 5, note: null },
+    { amountMinor: -1403, categoryId: 4, note: "Cleaning" },
+  ],
+  txn_split_set: () => undefined,
   event_set_closed: () => undefined,
   event_delete: () => undefined,
   event_usage: () => ({ name: "Venice Trip 2026", defaultCategoryName: "Leisure & travel", txnCount: 14, txnOnDefault: 9, ruleCount: 1 }),
@@ -477,6 +497,8 @@ export const mockResponses: Record<string, (args?: never) => unknown> = {
           // Two imports: the January file, and (earlier months) the one before.
           importBatchId: m >= 4 ? 3 : 2,
           importFile: m >= 4 ? "movimientos-2026-01.csv" : "ahorro-2025.csv",
+          splitCount: m === 9 && i === 0 ? 2 : 0,
+          tags: i === 2 ? [mockTags[0]!] : m === 9 && i === 1 ? [mockTags[1]!] : [],
         });
       }
     }
@@ -485,7 +507,7 @@ export const mockResponses: Record<string, (args?: never) => unknown> = {
       amountMinor: -12000, netMinor: -9000, currency: "EUR", accountId: 1, accountName: "Santander corriente",
       notes: null, merchant: "trattoria", categoryId: 7, categoryName: "Leisure & travel", projectId: 1, projectName: "Venice Trip 2026",
       isNeutralTransfer: false, needsReview: false, parentTxnId: null, reimbursementCount: 1,
-      importBatchId: null, importFile: null,
+      importBatchId: null, importFile: null, splitCount: 0, tags: [mockTags[0]!],
     });
     const shown = want === null ? rows : rows.filter((r) => r.importBatchId === want);
     const real = shown.filter((r) => !r.isNeutralTransfer);

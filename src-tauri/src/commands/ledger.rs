@@ -365,6 +365,9 @@ pub struct TxnFilter {
     /// Only what one import brought in.
     #[serde(default)]
     pub import_batch_id: Option<i64>,
+    /// Only lines carrying this tag.
+    #[serde(default)]
+    pub tag_id: Option<i64>,
     pub limit: Option<i64>,
     pub offset: Option<i64>,
 }
@@ -400,6 +403,17 @@ pub struct LedgerRow {
     pub import_batch_id: Option<i64>,
     /// The file that import was read from.
     pub import_file: Option<String>,
+    /// How many parts the line is split into; 0 when it is not split.
+    pub split_count: i64,
+    pub tags: Vec<TagRef>,
+}
+
+#[derive(Serialize, Clone)]
+#[serde(rename_all = "camelCase")]
+pub struct TagRef {
+    pub id: i64,
+    pub name: String,
+    pub color: Option<String>,
 }
 
 #[derive(Serialize)]
@@ -434,8 +448,21 @@ pub fn txn_list(state: State<'_, AppState>, filter: TxnFilter) -> AppResult<Ledg
         push(" AND t.project_id = ?", Box::new(v), &mut where_sql);
     }
     if let Some(v) = filter.category_id {
+        // A split line belongs to every category one of its parts is in.
         push(
-            " AND e.effective_category_id = ?",
+            " AND (e.effective_category_id = ?",
+            Box::new(v),
+            &mut where_sql,
+        );
+        push(
+            " OR EXISTS (SELECT 1 FROM txn_split s WHERE s.txn_id = t.id AND s.category_id = ?))",
+            Box::new(v),
+            &mut where_sql,
+        );
+    }
+    if let Some(v) = filter.tag_id {
+        push(
+            " AND EXISTS (SELECT 1 FROM txn_tag x WHERE x.txn_id = t.id AND x.tag_id = ?)",
             Box::new(v),
             &mut where_sql,
         );
@@ -490,7 +517,7 @@ pub fn txn_list(state: State<'_, AppState>, filter: TxnFilter) -> AppResult<Ledg
 
         let sql = format!(
             "SELECT t.id, t.booked_on, t.description_raw, t.counterparty, t.amount_minor,
-                    COALESCE((SELECT n.net_minor FROM v_txn_net n WHERE n.id = t.id),
+                    COALESCE((SELECT SUM(n.net_minor) FROM v_txn_net n WHERE n.id = t.id),
                              t.amount_minor),
                     t.currency, a.name, e.effective_category_id, k.name,
                     t.project_id, p.name, t.is_neutral_transfer, t.needs_review,
@@ -498,7 +525,8 @@ pub fn txn_list(state: State<'_, AppState>, filter: TxnFilter) -> AppResult<Ledg
                     (SELECT count(*) FROM txn r
                       WHERE r.parent_txn_id = t.id AND r.link_kind = 'reimbursement'),
                     t.account_id, t.notes, t.description_norm,
-                    t.import_batch_id, ib.source_filename
+                    t.import_batch_id, ib.source_filename,
+                    (SELECT count(*) FROM txn_split s WHERE s.txn_id = t.id)
              {base}{where_sql}
              ORDER BY t.booked_on DESC, t.id DESC LIMIT ? OFFSET ?"
         );
@@ -532,10 +560,14 @@ pub fn txn_list(state: State<'_, AppState>, filter: TxnFilter) -> AppResult<Ledg
                         merchant: crate::import::merchant::key(&r.get::<_, String>(18)?),
                         import_batch_id: r.get(19)?,
                         import_file: r.get(20)?,
+                        split_count: r.get(21)?,
+                        tags: Vec::new(),
                     })
                 },
             )?
             .collect::<Result<Vec<_>, _>>()?;
+        let mut rows = rows;
+        attach_tags(c, &mut rows)?;
         Ok(Ledger {
             rows,
             total,
@@ -543,6 +575,30 @@ pub fn txn_list(state: State<'_, AppState>, filter: TxnFilter) -> AppResult<Ledg
             expense_minor: Money::from_minor(expense),
         })
     })
+}
+
+/// Fill in each row's tags. Tags are few and the table is small, so it is
+/// read whole and handed out, rather than joined into the paged query.
+fn attach_tags(c: &rusqlite::Connection, rows: &mut [LedgerRow]) -> AppResult<()> {
+    let mut by_txn: std::collections::HashMap<i64, Vec<TagRef>> = std::collections::HashMap::new();
+    let mut stmt = c.prepare(
+        "SELECT x.txn_id, g.id, g.name, g.color FROM txn_tag x
+         JOIN tag g ON g.id = x.tag_id ORDER BY g.name COLLATE NOCASE",
+    )?;
+    let mut q = stmt.query([])?;
+    while let Some(r) = q.next()? {
+        by_txn.entry(r.get(0)?).or_default().push(TagRef {
+            id: r.get(1)?,
+            name: r.get(2)?,
+            color: r.get(3)?,
+        });
+    }
+    for row in rows {
+        if let Some(t) = by_txn.remove(&row.id) {
+            row.tags = t;
+        }
+    }
+    Ok(())
 }
 
 /// Assign category and/or event to a set of transactions.
@@ -851,6 +907,17 @@ pub fn txn_update(state: State<'_, AppState>, id: i64, edit: TxnEdit) -> AppResu
             )?;
         }
         if let Some(v) = edit.amount_minor {
+            let split: bool = tx.query_row(
+                "SELECT EXISTS (SELECT 1 FROM txn_split WHERE txn_id = ?1)
+                    AND (SELECT amount_minor FROM txn WHERE id = ?1) <> ?2",
+                rusqlite::params![id, v],
+                |r| r.get(0),
+            )?;
+            if split {
+                return Err(AppError::Invalid(
+                    "this transaction is split: change the parts first, or remove the split".into(),
+                ));
+            }
             if v == 0 {
                 return Err(AppError::Invalid(
                     "an amount of zero is not a transaction — delete it instead".into(),

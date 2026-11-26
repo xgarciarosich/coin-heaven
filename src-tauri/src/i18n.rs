@@ -402,6 +402,36 @@ const CATALOGUE: &[(&str, &str)] = &[
         "un movimiento no puede vincularse a sí mismo",
     ),
     ("a description is required", "hace falta una descripción"),
+    ("a tag needs a name", "una etiqueta necesita un nombre"),
+    (
+        "a tag name can be at most 40 characters",
+        "el nombre de una etiqueta puede tener como mucho 40 caracteres",
+    ),
+    (
+        "there is already a tag with that name",
+        "ya hay una etiqueta con ese nombre",
+    ),
+    ("that tag no longer exists", "esa etiqueta ya no existe"),
+    (
+        "that transaction no longer exists",
+        "ese movimiento ya no existe",
+    ),
+    (
+        "a split needs at least two parts",
+        "un reparto necesita al menos dos partes",
+    ),
+    (
+        "every part of a split needs an amount",
+        "cada parte de un reparto necesita un importe",
+    ),
+    (
+        "the parts of a split must add up to the transaction",
+        "las partes del reparto deben sumar el importe del movimiento",
+    ),
+    (
+        "this transaction is split: change the parts first, or remove the split",
+        "este movimiento está repartido: cambia antes las partes o quita el reparto",
+    ),
     ("start date", "fecha de inicio"),
     ("end date", "fecha de fin"),
     ("from", "desde"),

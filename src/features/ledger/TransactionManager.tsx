@@ -6,6 +6,8 @@ import {
   MoreHorizontal,
   Plus,
   Search,
+  Split,
+  Tag as TagIcon,
   SlidersHorizontal,
   Trash2,
   X,
@@ -23,6 +25,8 @@ import type {
   ImportImpact,
   Ledger,
   LedgerRow,
+  SplitLine,
+  Tag,
 } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useT } from "@/lib/i18n";
@@ -80,6 +84,9 @@ export function TransactionManager({
   const [accountId, setAccountId] = useState<number | null>(null);
   const [batchId, setBatchId] = useState<number | null>(null);
   const [onlyReview, setOnlyReview] = useState(false);
+  const [tagId, setTagId] = useState<number | null>(null);
+  const [tags, setTags] = useState<Tag[]>([]);
+  const [managingTags, setManagingTags] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [groupBy, setGroupByState] = useState<GroupBy>(() => {
     try {
@@ -120,11 +127,16 @@ export function TransactionManager({
         categoryId,
         search: search.trim() || null,
         needsReview: onlyReview || null,
+        tagId,
         limit: 5000,
       })
       .then(setLedger)
       .catch((e: unknown) => setError(msg(e)));
-  }, [year, batchId, accountId, projectId, categoryId, search, onlyReview]);
+    api
+      .tagList()
+      .then(setTags)
+      .catch((e: unknown) => setError(msg(e)));
+  }, [year, batchId, accountId, projectId, categoryId, search, onlyReview, tagId]);
 
   useEffect(() => {
     const id = setTimeout(load, 150);
@@ -172,13 +184,15 @@ export function TransactionManager({
     (projectId !== null ? 1 : 0) +
     (accountId !== null ? 1 : 0) +
     (batchId !== null ? 1 : 0) +
-    (onlyReview ? 1 : 0);
+    (onlyReview ? 1 : 0) +
+    (tagId !== null ? 1 : 0);
   const clearFilters = () => {
     setCategoryId(null);
     setProjectId(null);
     setAccountId(null);
     setBatchId(null);
     setOnlyReview(false);
+    setTagId(null);
     setRemoving(null);
   };
 
@@ -223,6 +237,15 @@ export function TransactionManager({
                 {m.showEvents(openEvents.length)}
               </MenuItem>
               <MenuItem
+                active={managingTags}
+                onClick={() => {
+                  setManagingTags((v) => !v);
+                  setMenuOpen(false);
+                }}
+              >
+                {m.manageTags}
+              </MenuItem>
+              <MenuItem
                 active={tidying}
                 onClick={() => {
                   setTidying((v) => !v);
@@ -254,6 +277,11 @@ export function TransactionManager({
       {managing && (
         <Drawerless title={m.manageCategories} onClose={() => setManaging(false)}>
           <CategoriesTab categories={categories} onChanged={refresh} />
+        </Drawerless>
+      )}
+      {managingTags && (
+        <Drawerless title={m.manageTags} onClose={() => setManagingTags(false)}>
+          <TagsEditor tags={tags} onChanged={refresh} onError={setError} />
         </Drawerless>
       )}
       {tidying && (
@@ -338,7 +366,7 @@ export function TransactionManager({
           </div>
 
           {filtersOpen && (
-            <div className="grid grid-cols-2 gap-3 rounded-md bg-surface-hi p-3 sm:grid-cols-5">
+            <div className="grid grid-cols-2 gap-3 rounded-md bg-surface-hi p-3 sm:grid-cols-3 lg:grid-cols-6">
               <SelectField label={t.ledger.year} value={year} onChange={(e) => onYear(Number(e.currentTarget.value))}>
                 {(years.length > 0 ? years : [year]).map((y) => (
                   <option key={y} value={y}>
@@ -385,7 +413,15 @@ export function TransactionManager({
                   </option>
                 ))}
               </SelectField>
-              <div className="col-span-2 flex items-center justify-between gap-3 sm:col-span-5">
+              <SelectField label={m.tag} value={tagId ?? ""} onChange={(e) => setTagId(e.currentTarget.value ? Number(e.currentTarget.value) : null)}>
+                <option value="">{m.anyTag}</option>
+                {tags.map((g) => (
+                  <option key={g.id} value={g.id}>
+                    {g.name}
+                  </option>
+                ))}
+              </SelectField>
+              <div className="col-span-2 flex items-center justify-between gap-3 sm:col-span-3 lg:col-span-6">
                 <label className="flex cursor-pointer items-center gap-2">
                   <input type="checkbox" checked={onlyReview} onChange={(e) => setOnlyReview(e.currentTarget.checked)} className="size-3.5 accent-[var(--brass)]" />
                   <span className="text-[12px] text-ink-2">{t.ledger.needsReview}</span>
@@ -418,6 +454,10 @@ export function TransactionManager({
             activeId={panel?.kind === "edit" ? panel.id : null}
             onOpen={(id) => setPanel({ kind: "edit", id })}
             onCategory={(id, cat) => assign([id], cat, null)}
+            onTag={(id) => {
+              setTagId(id);
+              setFiltersOpen(true);
+            }}
             onSearchSame={(r) => {
               setSearch(r.merchant ?? r.description);
               setBatchId(null);
@@ -456,6 +496,35 @@ export function TransactionManager({
                   {e.name}
                 </option>
               ))}
+            </SelectField>
+          )}
+          {tags.length > 0 && (
+            <SelectField
+              value=""
+              className="w-36"
+              onChange={(e) => {
+                const v = e.currentTarget.value;
+                if (!v) return;
+                const [op, id] = v.split(":");
+                api
+                  .txnTagSet([...selected], Number(id), op === "on")
+                  .then(refresh)
+                  .catch((err: unknown) => setError(msg(err)));
+              }}
+            >
+              <option value="">{m.addTag}</option>
+              {tags.map((g) => (
+                <option key={g.id} value={`on:${g.id}`}>
+                  {g.name}
+                </option>
+              ))}
+              <optgroup label={m.removeTag}>
+                {tags.map((g) => (
+                  <option key={`off${g.id}`} value={`off:${g.id}`}>
+                    {g.name}
+                  </option>
+                ))}
+              </optgroup>
             </SelectField>
           )}
           <Button
@@ -517,6 +586,8 @@ export function TransactionManager({
             categories={categories}
             events={events}
             accounts={accounts}
+            tags={tags}
+            onTagsChanged={refresh}
             onError={setError}
             onDone={() => {
               setPanel(null);
@@ -582,6 +653,7 @@ function TxnList({
   activeId,
   onOpen,
   onCategory,
+  onTag,
   onSearchSame,
 }: {
   rows: LedgerRow[];
@@ -594,6 +666,7 @@ function TxnList({
   activeId: number | null;
   onOpen: (id: number) => void;
   onCategory: (id: number, cat: number | null) => void;
+  onTag: (id: number) => void;
   onSearchSame: (r: LedgerRow) => void;
 }) {
   const t = useT();
@@ -649,7 +722,7 @@ function TxnList({
         />
         <span className="eyebrow ml-11 flex-1">{m.colTxn}</span>
         <span className="eyebrow hidden w-44 md:block">{m.colCategory}</span>
-        <span className="eyebrow hidden w-32 lg:block">{m.colEvent}</span>
+        <span className="eyebrow hidden w-40 lg:block">{m.colTags}</span>
         <span className="eyebrow w-28 text-right">{m.colAmount}</span>
         <span className="w-12" />
       </div>
@@ -685,6 +758,7 @@ function TxnList({
                       onPick={(shift) => pick(r.id, shift)}
                       onOpen={() => onOpen(r.id)}
                       onCategory={(cat) => onCategory(r.id, cat)}
+                      onTag={onTag}
                       onSearchSame={() => onSearchSame(r)}
                     />
                   ))}
@@ -724,6 +798,7 @@ function TxnRow({
   onPick,
   onOpen,
   onCategory,
+  onTag,
   onSearchSame,
 }: {
   row: LedgerRow;
@@ -734,6 +809,7 @@ function TxnRow({
   onPick: (shift: boolean) => void;
   onOpen: () => void;
   onCategory: (cat: number | null) => void;
+  onTag: (id: number) => void;
   onSearchSame: () => void;
 }) {
   const t = useT();
@@ -790,7 +866,15 @@ function TxnRow({
       {/* The pill is the control: a plain select laid over it, so changing a
           category is one click and the keyboard and screen readers get a
           real list. */}
-      <div className="relative hidden w-44 md:block">
+      {row.splitCount > 0 ? (
+        <div className="hidden w-44 md:block">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-rule px-2.5 py-1 text-[11.5px] text-ink-2" title={m.splitHint}>
+            <Split className="size-3" strokeWidth={1.75} />
+            {m.splitInto(row.splitCount)}
+          </span>
+        </div>
+      ) : (
+        <div className="relative hidden w-44 md:block">
         <span
           className={cn(
             "inline-flex max-w-full items-center gap-1.5 rounded-full px-2.5 py-1 text-[11.5px]",
@@ -816,8 +900,28 @@ function TxnRow({
           ))}
         </select>
       </div>
+      )}
 
-      <span className="hidden w-32 truncate text-[11.5px] text-ink-3 lg:block">{row.projectName ?? ""}</span>
+      <div className="hidden w-40 flex-wrap items-center gap-1 overflow-hidden lg:flex">
+        {row.projectName && (
+          <span className="truncate rounded bg-brass-wash px-1.5 py-0.5 text-[10.5px] text-brass" title={t.ledger.event}>
+            {row.projectName}
+          </span>
+        )}
+        {row.tags.map((g) => (
+          <button
+            key={g.id}
+            type="button"
+            onClick={() => onTag(g.id)}
+            title={m.showTag(g.name)}
+            className="inline-flex max-w-full items-center gap-1 truncate rounded bg-surface-hi px-1.5 py-0.5 text-[10.5px] text-ink-2 hover:text-ink"
+          >
+            <TagIcon className="size-2.5 shrink-0" strokeWidth={1.75} />
+            {g.name}
+          </button>
+        ))}
+      </div>
+
 
       <div className="w-28 text-right">
         <span className={cn("tnum block text-[13px]", row.amountMinor < 0 ? "text-ink" : "text-positive")}>
@@ -873,6 +977,8 @@ function TxnForm({
   categories,
   events,
   accounts,
+  tags,
+  onTagsChanged,
   onError,
   onDone,
   onCancel,
@@ -882,6 +988,8 @@ function TxnForm({
   categories: Category[];
   events: EventItem[];
   accounts: Account[];
+  tags: Tag[];
+  onTagsChanged: () => void;
   onError: (m: string) => void;
   onDone: () => void;
   onCancel: () => void;
@@ -970,7 +1078,11 @@ function TxnForm({
           ))}
         </SelectField>
       </div>
-      <SelectField label={t.ledger.category} value={categoryId ?? ""} onChange={(e) => setCategoryId(e.currentTarget.value ? Number(e.currentTarget.value) : null)}>
+      <SelectField
+        label={row && row.splitCount > 0 ? m.categoryWhenSplit : t.ledger.category}
+        value={categoryId ?? ""}
+        onChange={(e) => setCategoryId(e.currentTarget.value ? Number(e.currentTarget.value) : null)}
+      >
         <option value="">{t.common.uncategorised}</option>
         {categories.map((c) => (
           <option key={c.id} value={c.id}>
@@ -991,6 +1103,16 @@ function TxnForm({
         <input type="checkbox" checked={neutral} onChange={(e) => setNeutral(e.currentTarget.checked)} className="size-3.5 accent-[var(--brass)]" />
         <span className="text-[12px] text-ink-2">{t.ledger.internalTransfer}</span>
       </label>
+
+      {row && <TagPicker row={row} tags={tags} onChanged={onTagsChanged} onError={onError} />}
+      {row && (
+        <SplitEditor
+          row={row}
+          categories={categories}
+          onSaved={onDone}
+          onError={onError}
+        />
+      )}
 
       {row && (
         <p className="text-[11px] text-ink-3">{row.importFile ? m.importedFrom(row.importFile) : m.typedByHand}</p>
@@ -1214,5 +1336,266 @@ function EventsPanel({
         )}
       </div>
     </Panel>
+  );
+}
+
+/* ============================================================ tags ===== */
+
+function TagPicker({
+  row,
+  tags,
+  onChanged,
+  onError,
+}: {
+  row: LedgerRow;
+  tags: Tag[];
+  onChanged: () => void;
+  onError: (m: string) => void;
+}) {
+  const t = useT();
+  const m = t.ledger.manager;
+  // Kept locally so the chips answer at once; the list refreshes behind.
+  const [mine, setMine] = useState(row.tags);
+  const [text, setText] = useState("");
+  const listId = `tags-${row.id}`;
+  const add = () => {
+    const name = text.trim();
+    if (!name) return;
+    api
+      .tagSave(null, name, null)
+      .then((id) =>
+        api.txnTagSet([row.id], id, true).then(() => {
+          if (!mine.some((g) => g.id === id)) setMine([...mine, { id, name: tags.find((g) => g.id === id)?.name ?? name, color: null }]);
+          setText("");
+          onChanged();
+        }),
+      )
+      .catch((e: unknown) => onError(msg(e)));
+  };
+  const remove = (id: number) =>
+    api
+      .txnTagSet([row.id], id, false)
+      .then(() => {
+        setMine(mine.filter((g) => g.id !== id));
+        onChanged();
+      })
+      .catch((e: unknown) => onError(msg(e)));
+  return (
+    <div>
+      <p className="eyebrow mb-1.5">{m.tags}</p>
+      <div className="flex flex-wrap items-center gap-1.5 rounded-md border border-rule px-2 py-1.5 focus-within:border-brass">
+        {mine.map((g) => (
+          <span key={g.id} className="inline-flex items-center gap-1 rounded bg-surface-hi px-1.5 py-0.5 text-[11.5px] text-ink">
+            {g.name}
+            <button type="button" onClick={() => remove(g.id)} aria-label={m.removeTagNamed(g.name)} className="text-ink-3 hover:text-ink">
+              <X className="size-2.5" strokeWidth={2} />
+            </button>
+          </span>
+        ))}
+        <input
+          list={listId}
+          value={text}
+          onChange={(e) => setText(e.currentTarget.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              add();
+            }
+          }}
+          onBlur={add}
+          placeholder={mine.length === 0 ? m.tagPlaceholder : ""}
+          aria-label={m.addTag}
+          className="min-w-[6rem] flex-1 bg-transparent text-[12px] text-ink outline-none placeholder:text-ink-3"
+        />
+        <datalist id={listId}>
+          {tags
+            .filter((g) => !mine.some((x) => x.id === g.id))
+            .map((g) => (
+              <option key={g.id} value={g.name} />
+            ))}
+        </datalist>
+      </div>
+    </div>
+  );
+}
+
+function TagsEditor({ tags, onChanged, onError }: { tags: Tag[]; onChanged: () => void; onError: (m: string) => void }) {
+  const t = useT();
+  const m = t.ledger.manager;
+  const [names, setNames] = useState<Record<number, string>>({});
+  const [confirm, setConfirm] = useState<number | null>(null);
+  if (tags.length === 0) return <p className="text-[12px] text-ink-3">{m.noTags}</p>;
+  return (
+    <div className="divide-y divide-rule">
+      {tags.map((g) => (
+        <div key={g.id} className="flex items-center gap-3 py-2">
+          <input
+            value={names[g.id] ?? g.name}
+            onChange={(e) => setNames({ ...names, [g.id]: e.currentTarget.value })}
+            onBlur={() => {
+              const v = names[g.id];
+              if (v === undefined || v.trim() === g.name) return;
+              api
+                .tagSave(g.id, v, g.color)
+                .then(onChanged)
+                .catch((e: unknown) => onError(msg(e)));
+            }}
+            onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+            aria-label={m.renameTag(g.name)}
+            className="flex-1 rounded-md border border-transparent bg-transparent px-2 py-1 text-[12.5px] text-ink outline-none hover:border-rule focus:border-brass"
+          />
+          <span className="text-[11px] text-ink-3">{t.common.txn(g.txnCount)}</span>
+          {confirm === g.id ? (
+            <>
+              <Button variant="ghost" onClick={() => setConfirm(null)}>
+                {t.common.cancel}
+              </Button>
+              <Button
+                variant="danger"
+                onClick={() =>
+                  api
+                    .tagDelete(g.id)
+                    .then(() => {
+                      setConfirm(null);
+                      onChanged();
+                    })
+                    .catch((e: unknown) => onError(msg(e)))
+                }
+              >
+                {m.deleteTag}
+              </Button>
+            </>
+          ) : (
+            <Button variant="ghost" aria-label={m.deleteTagNamed(g.name)} title={m.deleteTagNamed(g.name)} onClick={() => setConfirm(g.id)}>
+              <Trash2 className="size-3" strokeWidth={1.75} />
+            </Button>
+          )}
+        </div>
+      ))}
+      <p className="pt-2 text-[11px] text-ink-3">{m.deleteTagNote}</p>
+    </div>
+  );
+}
+
+/* ========================================================== splits ===== */
+
+function SplitEditor({
+  row,
+  categories,
+  onSaved,
+  onError,
+}: {
+  row: LedgerRow;
+  categories: Category[];
+  onSaved: () => void;
+  onError: (m: string) => void;
+}) {
+  const t = useT();
+  const m = t.ledger.manager;
+  const sign = row.amountMinor < 0 ? -1 : 1;
+  const total = Math.abs(row.amountMinor);
+  // Parts are edited as positive amounts; the transaction's sign is applied
+  // when they are saved, so nobody has to type a minus five times.
+  const [lines, setLines] = useState<{ amount: number; categoryId: number | null; note: string }[] | null>(null);
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    if (row.splitCount === 0) return;
+    api
+      .txnSplitGet(row.id)
+      .then((ls) => {
+        setLines(ls.map((l) => ({ amount: Math.abs(l.amountMinor), categoryId: l.categoryId, note: l.note ?? "" })));
+        setOpen(true);
+      })
+      .catch((e: unknown) => onError(msg(e)));
+  }, [row.id, row.splitCount, onError]);
+
+  const start = () => {
+    const half = Math.floor(total / 2);
+    setLines([
+      { amount: total - half, categoryId: row.categoryId, note: "" },
+      { amount: half, categoryId: null, note: "" },
+    ]);
+    setOpen(true);
+  };
+  const left = total - (lines ?? []).reduce((n, l) => n + l.amount, 0);
+  const save = (ls: SplitLine[]) =>
+    api
+      .txnSplitSet(row.id, ls)
+      .then(onSaved)
+      .catch((e: unknown) => onError(msg(e)));
+
+  if (!open || !lines) {
+    return (
+      <Button variant="secondary" onClick={start}>
+        <Split className="size-3.5" strokeWidth={1.75} />
+        {m.splitBtn}
+      </Button>
+    );
+  }
+  return (
+    <div className="space-y-2 rounded-md border border-rule p-3">
+      <div className="flex items-center justify-between">
+        <p className="eyebrow">{m.splitTitle}</p>
+        <span className={cn("tnum text-[11.5px]", left === 0 ? "text-ink-3" : "text-negative")}>
+          {left === 0 ? m.splitBalanced : left > 0 ? m.splitLeft(fmtMoneyExact(left)) : m.splitOver(fmtMoneyExact(-left))}
+        </span>
+      </div>
+      {lines.map((l, i) => (
+        <div key={i} className="grid grid-cols-[1fr_6.5rem_auto] items-center gap-2">
+          <select
+            value={l.categoryId ?? ""}
+            aria-label={t.ledger.category}
+            onChange={(e) => {
+              const v = e.currentTarget.value;
+              setLines(lines.map((x, j) => (j === i ? { ...x, categoryId: v ? Number(v) : null } : x)));
+            }}
+            className="w-full rounded-md border border-rule bg-surface px-2 py-1.5 text-[12px] text-ink outline-none focus:border-brass"
+          >
+            <option value="">{m.sameAsTxn}</option>
+            {categories.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+          <Amount value={l.amount} ariaLabel={t.ledger.amount} onChange={(v) => setLines(lines.map((x, j) => (j === i ? { ...x, amount: Math.abs(v) } : x)))} />
+          <button
+            type="button"
+            disabled={lines.length <= 2}
+            onClick={() => setLines(lines.filter((_, j) => j !== i))}
+            aria-label={m.removePart}
+            title={m.removePart}
+            className="rounded p-1 text-ink-3 hover:text-ink disabled:opacity-30"
+          >
+            <X className="size-3" strokeWidth={2} />
+          </button>
+        </div>
+      ))}
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <Button variant="ghost" onClick={() => setLines([...lines, { amount: Math.max(left, 0), categoryId: null, note: "" }])}>
+          <Plus className="size-3" strokeWidth={2} />
+          {m.addPart}
+        </Button>
+        <div className="flex gap-2">
+          {row.splitCount > 0 ? (
+            <Button variant="ghost" onClick={() => save([])}>
+              {m.unsplit}
+            </Button>
+          ) : (
+            <Button variant="ghost" onClick={() => setOpen(false)}>
+              {t.common.cancel}
+            </Button>
+          )}
+          <Button
+            variant="primary"
+            disabled={left !== 0 || lines.some((l) => l.amount === 0)}
+            onClick={() => save(lines.map((l) => ({ amountMinor: sign * l.amount, categoryId: l.categoryId, note: l.note || null })))}
+          >
+            {m.saveSplit}
+          </Button>
+        </div>
+      </div>
+    </div>
   );
 }

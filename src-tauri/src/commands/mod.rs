@@ -19,6 +19,7 @@ pub mod portfolio;
 pub mod recurring;
 pub mod sample;
 pub mod settings;
+pub mod tags;
 pub mod update;
 pub mod wealth;
 

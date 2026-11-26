@@ -69,6 +69,8 @@ import type {
   PeriodTotals,
   TxnEdit,
   TxnNew,
+  Tag,
+  SplitLine,
   FireView,
   Snapshot,
   SnapshotInput,
@@ -291,6 +293,15 @@ export const api = {
   /** The amount is not editable: it came from a statement. */
   txnUpdate: (id: number, edit: TxnEdit) => call<void>("txn_update", { id, edit }),
   txnCreate: (txn: TxnNew) => call<number>("txn_create", { txn }),
+  tagList: () => call<Tag[]>("tag_list"),
+  tagSave: (id: number | null, name: string, color: string | null) =>
+    call<number>("tag_save", { id, name, color }),
+  tagDelete: (id: number) => call<void>("tag_delete", { id }),
+  txnTagSet: (ids: number[], tagId: number, on: boolean) =>
+    call<void>("txn_tag_set", { ids, tagId, on }),
+  txnSplitGet: (txnId: number) => call<SplitLine[]>("txn_split_get", { txnId }),
+  txnSplitSet: (txnId: number, lines: SplitLine[]) =>
+    call<void>("txn_split_set", { txnId, lines }),
   /** For good: a deleted row does not come back when its statement is re-imported. */
   txnDelete: (ids: number[]) => call<number>("txn_delete", { ids }),
   /** Years derived from the data, so a new year appears with no code change. */

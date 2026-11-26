@@ -93,11 +93,15 @@ fn classify(intervals: &[i64]) -> Option<(&'static str, i64)> {
 pub fn detect(c: &rusqlite::Connection, today: NaiveDate) -> AppResult<RecurringReport> {
     let since = (today - Duration::days(LOOKBACK_DAYS)).to_string();
     let mut stmt = c.prepare(
-        "SELECT n.booked_on, n.net_minor, t.description_raw, t.description_norm, k.name
+        // A split bill is still one payment: its parts are summed back.
+        "SELECT n.booked_on, SUM(n.net_minor), t.description_raw, t.description_norm,
+                MIN(k.name)
          FROM v_txn_net n
          JOIN txn t ON t.id = n.id
          LEFT JOIN pl_category k ON k.id = n.effective_category_id
-         WHERE n.net_minor < 0 AND n.booked_on >= ?1 AND n.booked_on <= ?2
+         WHERE n.booked_on >= ?1 AND n.booked_on <= ?2
+         GROUP BY n.id
+         HAVING SUM(n.net_minor) < 0
          ORDER BY n.booked_on",
     )?;
     let mut by_key: HashMap<String, Vec<Row>> = HashMap::new();

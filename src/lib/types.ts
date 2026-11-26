@@ -451,6 +451,8 @@ export interface TxnFilter {
   needsReview?: boolean | null;
   /** Only what one import brought in. */
   importBatchId?: number | null;
+  /** Only lines carrying this tag. */
+  tagId?: number | null;
   limit?: number | null;
   offset?: number | null;
 }
@@ -480,6 +482,26 @@ export interface LedgerRow {
   importBatchId: number | null;
   /** The file that import was read from. */
   importFile: string | null;
+  /** Parts the line is split into; 0 when it is not split. */
+  splitCount: number;
+  tags: TagRef[];
+}
+
+export interface TagRef {
+  id: number;
+  name: string;
+  color: string | null;
+}
+
+export interface Tag extends TagRef {
+  txnCount: number;
+}
+
+/** One part of a split transaction. Same sign as the transaction. */
+export interface SplitLine {
+  amountMinor: Minor;
+  categoryId: number | null;
+  note: string | null;
 }
 
 export interface Ledger {
