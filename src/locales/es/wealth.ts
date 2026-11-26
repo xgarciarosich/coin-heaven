@@ -3,6 +3,10 @@ import type { Dict } from "../en";
 const s = (n: number) => (n === 1 ? "" : "s");
 
 export const wealth: Dict["wealth"] = {
+  netWorthOn: (d: string) => `Patrimonio neto a ${d}`,
+  versus: (d: string) => `frente a ${d}`,
+  owned: "Lo que tienes",
+  owed: "Lo que debes",
   dragClass: "Arrastra para reordenar esta clase",
   shareTitle: "Lo que tienes, en porcentaje",
   shareByItem: "Por elemento",

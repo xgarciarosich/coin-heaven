@@ -14,7 +14,9 @@ import {
 } from "recharts";
 import { Panel, PanelBody, PanelHead } from "@/components/ui/panel";
 import { fmtAxis, fmtBps, fmtMajor, fmtMoney, minorToMajor } from "@/lib/money";
-import type { CashflowSummary, Matrix, PeriodTotals, PlSummary } from "@/lib/types";
+import type { CashflowSummary, Category, Matrix, PeriodTotals, PlSummary } from "@/lib/types";
+import { CashFlowSankey } from "./CashFlowSankey";
+import { CategoryBadge } from "@/lib/categoryIcons";
 import { CategoryMatrix } from "./CategoryMatrix";
 import { cn } from "@/lib/utils";
 import { useT } from "@/lib/i18n";
@@ -26,7 +28,9 @@ export function CashFlowAnalytics({
   yearly,
   pl,
   matrix,
+  categories,
 }: {
+  categories: Category[];
   summary: CashflowSummary | null;
   monthly: PeriodTotals[];
   yearly: PeriodTotals[];
@@ -54,10 +58,12 @@ export function CashFlowAnalytics({
           name: l.categoryId === null ? t.common.uncategorised : l.categoryName,
           value: Math.abs(minorToMajor(l.netMinor)),
           color: l.color ?? "var(--brass)",
+          icon: categories.find((c) => c.id === l.categoryId)?.icon ?? null,
         }))
         .sort((a, b) => b.value - a.value),
-    [pl, t],
+    [pl, t, categories],
   );
+  const spentTotal = spend.reduce((a, x) => a + x.value, 0);
 
   const yearlyData = useMemo(
     () =>
@@ -104,6 +110,15 @@ export function CashFlowAnalytics({
         />
       </div>
 
+      {pl && (
+        <Panel>
+          <PanelHead label={t.ledger.analytics.flowTitle} />
+          <PanelBody>
+            <CashFlowSankey pl={pl} />
+          </PanelBody>
+        </Panel>
+      )}
+
       <CategoryMatrix matrix={matrix} />
 
       <Panel>
@@ -147,26 +162,26 @@ export function CashFlowAnalytics({
         </PanelBody>
       </Panel>
 
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[3fr_2fr]">
         <Panel>
           <PanelHead label={t.ledger.analytics.whereItWent} />
           <PanelBody>
             {spend.length === 0 ? (
               <p className="text-[12px] text-ink-3">{t.ledger.analytics.nothingSpent}</p>
             ) : (
-              <div className="flex items-center gap-4">
-                <div className="h-[190px] w-[190px] shrink-0">
+              <div className="flex flex-wrap items-center gap-6">
+                <div className="relative h-[190px] w-[190px] shrink-0">
                   <ResponsiveContainer width="100%" height="100%">
                     <PieChart>
                       <Pie
                         data={spend}
                         dataKey="value"
                         nameKey="name"
-                        innerRadius={52}
-                        outerRadius={82}
-                        paddingAngle={1.5}
-                        stroke="var(--surface)"
-                        strokeWidth={2}
+                        innerRadius={74}
+                        outerRadius={88}
+                        paddingAngle={1.2}
+                        cornerRadius={4}
+                        stroke="none"
                       >
                         {spend.map((s) => (
                           <Cell key={s.name} fill={s.color} />
@@ -197,21 +212,30 @@ export function CashFlowAnalytics({
                       />
                     </PieChart>
                   </ResponsiveContainer>
+                  <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+                    <span className="text-[11px] text-ink-3">{t.ledger.analytics.totalSpent}</span>
+                    <span className="tnum mt-0.5 text-[18px] text-ink">{fmtMajor(spentTotal)}</span>
+                  </div>
                 </div>
-                <ul className="min-w-0 flex-1 space-y-1.5">
-                  {spend.slice(0, 7).map((s) => (
-                    <li key={s.name} className="flex items-center gap-2 text-[12px]">
-                      <span
-                        className="size-2 shrink-0 rounded-full"
-                        style={{ background: s.color }}
-                      />
-                      <span className="min-w-0 flex-1 truncate text-ink-2">{s.name}</span>
-                      <span className="tnum text-ink">
-                        {fmtMajor(s.value)}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
+                <div className="min-w-[16rem] flex-1 overflow-hidden rounded-[10px] border border-rule">
+                  <div className="flex items-center gap-2 bg-surface-hi px-3 py-1.5">
+                    <span className="eyebrow flex-1">{t.ledger.analytics.categoriesCount(spend.length)}</span>
+                    <span className="eyebrow w-24 text-right">{t.ledger.analytics.value}</span>
+                    <span className="eyebrow w-12 text-right">{t.ledger.analytics.weight}</span>
+                  </div>
+                  <ul className="max-h-[230px] divide-y divide-rule/70 overflow-y-auto">
+                    {spend.map((s) => (
+                      <li key={s.name} className="flex items-center gap-2.5 px-3 py-2 text-[12px]">
+                        <CategoryBadge name={s.name} icon={s.icon} color={s.color} size="sm" />
+                        <span className="min-w-0 flex-1 truncate text-ink">{s.name}</span>
+                        <span className="tnum w-24 text-right text-ink">{fmtMajor(s.value)}</span>
+                        <span className="tnum w-12 text-right text-ink-3">
+                          {spentTotal > 0 ? `${((s.value / spentTotal) * 100).toFixed(1)}%` : ""}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               </div>
             )}
           </PanelBody>

@@ -28,6 +28,9 @@ pub struct Category {
     pub name: String,
     pub kind: String,
     pub color: Option<String>,
+    /// A short icon name from the app's own set; `None` lets the app guess
+    /// one from the name.
+    pub icon: Option<String>,
     pub sort_order: i64,
     pub txn_count: i64,
 }
@@ -36,7 +39,7 @@ pub struct Category {
 pub fn category_list(state: State<'_, AppState>) -> AppResult<Vec<Category>> {
     state.db()?.with(|c| {
         let mut stmt = c.prepare(
-            "SELECT k.id, k.parent_id, k.name, k.kind, k.color, k.sort_order,
+            "SELECT k.id, k.parent_id, k.name, k.kind, k.color, k.sort_order, k.icon,
                     (SELECT count(*) FROM v_txn_effective e
                       WHERE e.effective_category_id = k.id)
              FROM pl_category k WHERE k.is_archived = 0
@@ -51,7 +54,8 @@ pub fn category_list(state: State<'_, AppState>) -> AppResult<Vec<Category>> {
                     kind: r.get(3)?,
                     color: r.get(4)?,
                     sort_order: r.get(5)?,
-                    txn_count: r.get(6)?,
+                    icon: r.get(6)?,
+                    txn_count: r.get(7)?,
                 })
             })?
             .collect::<Result<Vec<_>, _>>()?)
@@ -65,26 +69,31 @@ pub fn category_save(
     name: String,
     kind: String,
     color: Option<String>,
+    icon: Option<String>,
 ) -> AppResult<i64> {
     if name.trim().is_empty() {
         return Err(AppError::Invalid("a category needs a name".into()));
     }
+    let icon = icon.filter(|i| {
+        !i.is_empty() && i.len() <= 32 && i.bytes().all(|b| b.is_ascii_lowercase() || b == b'-')
+    });
     if !matches!(kind.as_str(), "income" | "expense" | "neutral") {
         return Err(AppError::Invalid(format!("unknown category kind: {kind}")));
     }
     let id = state.db()?.with(|c| match id {
         Some(existing) => {
             c.execute(
-                "UPDATE pl_category SET name = ?1, kind = ?2, color = ?3 WHERE id = ?4",
-                rusqlite::params![name.trim(), kind, color, existing],
+                "UPDATE pl_category SET name = ?1, kind = ?2, color = ?3, icon = ?4 WHERE id = ?5",
+                rusqlite::params![name.trim(), kind, color, icon, existing],
             )?;
             Ok(existing)
         }
         None => {
             c.execute(
-                "INSERT INTO pl_category (name, kind, color, sort_order)
-                 VALUES (?1, ?2, ?3, (SELECT COALESCE(MAX(sort_order), 0) + 10 FROM pl_category))",
-                rusqlite::params![name.trim(), kind, color],
+                "INSERT INTO pl_category (name, kind, color, icon, sort_order)
+                 VALUES (?1, ?2, ?3, ?4,
+                         (SELECT COALESCE(MAX(sort_order), 0) + 10 FROM pl_category))",
+                rusqlite::params![name.trim(), kind, color, icon],
             )?;
             Ok(c.last_insert_rowid())
         }

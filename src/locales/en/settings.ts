@@ -84,6 +84,7 @@ export const settings = {
   } as Record<string, string>,
   categoriesNote: "Renaming or recolouring a category changes how it is shown everywhere, at once. Changing its kind changes what past months add up to — moving “Investments” to neutral, for instance, stops it reading as spending in every month there has been.",
   kind: "Kind",
+  icon: "Icon",
   colour: "Colour",
   deleteTitle: (name: string) => `Delete “${name}”`,
   nothingUses: "Nothing uses this category, so it can go without affecting anything.",

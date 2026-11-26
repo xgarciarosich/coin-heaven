@@ -36,6 +36,7 @@ import { AutoCategorise } from "./AutoCategorise";
 import { CategoriesTab } from "./CategoriesTab";
 import { DeleteEvent, EventForm } from "./EventEditor";
 import { UpcomingList } from "./Upcoming";
+import { CategoryBadge, iconFor } from "@/lib/categoryIcons";
 
 const msg = (e: unknown) => (e instanceof Error ? e.message : String(e));
 type GroupBy = "day" | "month" | "category";
@@ -153,7 +154,7 @@ export function TransactionManager({
   };
 
   const colourOf = useMemo(() => {
-    const map = new Map(categories.map((c) => [c.id, c.color]));
+    const map = new Map(categories.map((c) => [c.id, c]));
     return (id: number | null) => (id === null ? null : (map.get(id) ?? null));
   }, [categories]);
 
@@ -677,7 +678,7 @@ function TxnList({
   rows: LedgerRow[];
   groupBy: GroupBy;
   categories: Category[];
-  colourOf: (id: number | null) => string | null;
+  colourOf: (id: number | null) => Category | null;
   selected: Set<number>;
   onSelectMany: (ids: number[], on: boolean) => void;
   openAll: boolean;
@@ -769,7 +770,7 @@ function TxnList({
                     <TxnRow
                       key={r.id}
                       row={r}
-                      colour={colourOf(r.categoryId)}
+                      cat={colourOf(r.categoryId)}
                       categories={categories}
                       checked={selected.has(r.id)}
                       active={activeId === r.id}
@@ -809,7 +810,7 @@ function Tick({ state, label, onChange }: { state: "all" | "some" | "none"; labe
 
 function TxnRow({
   row,
-  colour,
+  cat,
   categories,
   checked,
   active,
@@ -820,7 +821,7 @@ function TxnRow({
   onSearchSame,
 }: {
   row: LedgerRow;
-  colour: string | null;
+  cat: Category | null;
   categories: Category[];
   checked: boolean;
   active: boolean;
@@ -833,7 +834,8 @@ function TxnRow({
   const t = useT();
   const m = t.ledger.manager;
   const netted = row.netMinor !== row.amountMinor;
-  const tint = colour ?? "var(--ink-3)";
+  const tint = cat?.color ?? "var(--ink-3)";
+  const PillIcon = iconFor(row.categoryName, cat?.icon);
   const initial = (row.merchant ?? row.description).trim().charAt(0).toUpperCase() || "·";
   return (
     <div
@@ -863,13 +865,17 @@ function TxnRow({
         aria-label={row.description}
         className="size-3.5 shrink-0 accent-[var(--brass)]"
       />
-      <span
-        aria-hidden
-        className="grid size-8 shrink-0 place-items-center rounded-full text-[12px] font-medium"
-        style={{ background: wash(tint, 16), color: tint }}
-      >
-        {initial}
-      </span>
+      {row.categoryId !== null && row.splitCount === 0 ? (
+        <CategoryBadge name={row.categoryName} icon={cat?.icon} color={cat?.color} />
+      ) : (
+        <span
+          aria-hidden
+          className="grid size-8 shrink-0 place-items-center rounded-full text-[12px] font-medium"
+          style={{ background: wash(tint, 16), color: tint }}
+        >
+          {initial}
+        </span>
+      )}
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5">
           <span className="truncate text-[13px] text-ink">{row.description}</span>
@@ -900,7 +906,7 @@ function TxnRow({
           )}
           style={row.categoryId !== null ? { background: wash(tint), color: tint } : undefined}
         >
-          {row.categoryId !== null && <span className="size-1.5 shrink-0 rounded-full" style={{ background: tint }} />}
+          {row.categoryId !== null && <PillIcon className="size-3 shrink-0" strokeWidth={1.75} />}
           <span className="truncate">{row.categoryName ?? t.common.uncategorised}</span>
         </span>
         <select

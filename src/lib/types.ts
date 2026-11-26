@@ -404,6 +404,8 @@ export interface Category {
   name: string;
   kind: "income" | "expense" | "neutral";
   color: string | null;
+  /** Its own icon; null lets the app guess one from the name. */
+  icon: string | null;
   sortOrder: number;
   txnCount: number;
 }

@@ -254,7 +254,8 @@ export const api = {
     name: string,
     kind: string,
     color: string | null,
-  ) => call<number>("category_save", { id, name, kind, color }),
+    icon: string | null = null,
+  ) => call<number>("category_save", { id, name, kind, color, icon }),
   categoryArchive: (id: number) => call<void>("category_archive", { id }),
 
   eventList: () => call<EventItem[]>("event_list"),

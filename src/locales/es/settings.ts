@@ -86,6 +86,7 @@ export const settings: Dict["settings"] = {
   } as Record<string, string>,
   categoriesNote: "Cambiar el nombre o el color de una categoría lo cambia en todas partes a la vez. Cambiar su tipo cambia lo que suman los meses pasados: si pasas «Inversiones» a neutral, por ejemplo, deja de contar como gasto en todos los meses.",
   kind: "Tipo",
+  icon: "Icono",
   colour: "Color",
   deleteTitle: (name) => `Eliminar «${name}»`,
   nothingUses: "No la usa nada, así que puedes eliminarla sin que cambie nada.",

@@ -7,6 +7,7 @@ import { fmtMoneyExact } from "@/lib/money";
 import type { Category, Recurring } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useT } from "@/lib/i18n";
+import { CategoryBadge } from "@/lib/categoryIcons";
 
 /** How far ahead the list looks. */
 export const HORIZON_DAYS = 60;
@@ -77,8 +78,8 @@ export function UpcomingList({ categories }: { categories: Category[] }) {
   }, []);
 
   const dues = useMemo(() => (items ? upcoming(items, new Date()) : []), [items]);
-  const colour = useMemo(() => {
-    const map = new Map(categories.map((c) => [c.name, c.color]));
+  const catByName = useMemo(() => {
+    const map = new Map(categories.map((c) => [c.name, c]));
     return (name: string | null) => (name ? (map.get(name) ?? null) : null);
   }, [categories]);
   const total = dues.reduce((n, d) => n + d.item.typicalMinor, 0);
@@ -114,16 +115,10 @@ export function UpcomingList({ categories }: { categories: Category[] }) {
           </header>
           <div className="divide-y divide-rule/70 bg-surface">
             {list.map((d) => {
-              const tint = colour(d.item.categoryName) ?? "var(--ink-3)";
+              const cat = catByName(d.item.categoryName);
               return (
                 <div key={d.item.key + d.on} className="flex items-center gap-3 px-3 py-2.5">
-                  <span
-                    aria-hidden
-                    className="grid size-8 shrink-0 place-items-center rounded-full text-[12px] font-medium"
-                    style={{ background: `color-mix(in srgb, ${tint} 16%, transparent)`, color: tint }}
-                  >
-                    {d.item.name.trim().charAt(0).toUpperCase()}
-                  </span>
+                  <CategoryBadge name={d.item.categoryName} icon={cat?.icon} color={cat?.color} />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
                       <span className="truncate text-[13px] text-ink">{d.item.name}</span>

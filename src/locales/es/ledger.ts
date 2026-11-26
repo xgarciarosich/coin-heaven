@@ -235,6 +235,16 @@ export const ledger: Dict["ledger"] = {
   },
 
   analytics: {
+    flowTitle: "De dónde vino el dinero y a dónde fue",
+    sankeyLabel: "Los ingresos entrando en el flujo de caja del periodo y saliendo a cada categoría de gasto",
+    cashFlow: "Flujo de caja",
+    saved: "Ahorrado",
+    shortfall: "Déficit",
+    other: "Otros",
+    totalSpent: "Total gastado",
+    categoriesCount: (n: number) => `Categorías · ${n}`,
+    value: "Importe",
+    weight: "Peso",
     moneyIn: "Ha entrado",
     moneyOut: "Ha salido",
     kept: "Te ha sobrado",

@@ -460,7 +460,15 @@ fn names_notes_and_labels_round_trip_through_every_command_that_takes_them() {
         assert_eq!(name, want, "account name");
         assert_eq!(institution.as_deref(), Some(t.as_str()), "institution");
 
-        let id = category_save(b.st(), None, t.clone(), "expense".into(), Some(t.clone())).unwrap();
+        let id = category_save(
+            b.st(),
+            None,
+            t.clone(),
+            "expense".into(),
+            Some(t.clone()),
+            Some(t.clone()),
+        )
+        .unwrap();
         let (name, color): (String, Option<String>) = b
             .db()
             .with(|c| {
@@ -617,7 +625,7 @@ fn a_name_that_is_only_whitespace_is_refused_everywhere() {
             Err(AppError::Invalid(_))
         ));
         assert!(matches!(
-            category_save(b.st(), None, blank.into(), "expense".into(), None),
+            category_save(b.st(), None, blank.into(), "expense".into(), None, None),
             Err(AppError::Invalid(_))
         ));
         assert!(matches!(
@@ -2458,7 +2466,7 @@ fn deleting_a_snapshot_a_category_and_an_event_leaves_the_rest_whole() {
     let acct = account(&b, "Main");
     let food = category(b.db(), "Food & groceries");
     let leisure = category(b.db(), "Leisure & travel");
-    let extra = category_save(b.st(), None, "Gone".into(), "expense".into(), None).unwrap();
+    let extra = category_save(b.st(), None, "Gone".into(), "expense".into(), None, None).unwrap();
     let event = event_save(
         b.st(),
         None,

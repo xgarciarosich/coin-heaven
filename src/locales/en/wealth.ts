@@ -1,6 +1,10 @@
 const s = (n: number) => (n === 1 ? "" : "s");
 
 export const wealth = {
+  netWorthOn: (d: string) => `Net worth on ${d}`,
+  versus: (d: string) => `vs ${d}`,
+  owned: "What you own",
+  owed: "What you owe",
   dragClass: "Drag to reorder this class",
   shareTitle: "What you own, by share",
   shareByItem: "By item",

@@ -27,7 +27,8 @@ import { api } from "@/lib/ipc";
 import { move } from "@/lib/useReorder";
 import { Grip, Reorderable } from "@/components/ui/reorderable";
 import { fmtAxis, fmtCompact, fmtDecimal, fmtMajor, fmtMoney, minorToMajor } from "@/lib/money";
-import type { AssetClass, AssetKind, Snapshot } from "@/lib/types";
+import type { AssetClass, AssetKind, Snapshot, WealthLine } from "@/lib/types";
+import { CompositionBar } from "@/components/ui/composition-bar";
 import { cn } from "@/lib/utils";
 import { useT } from "@/lib/i18n";
 import { region } from "@/lib/region";
@@ -264,6 +265,14 @@ export function WealthView() {
                 </button>
                 .
               </Banner>
+            )}
+
+            {shown && (
+              <Headline
+                snapshot={shown}
+                previous={snapshots[snapshots.findIndex((x) => x.id === shown.id) - 1] ?? null}
+                classes={classes}
+              />
             )}
 
             <Panel>
@@ -1436,6 +1445,58 @@ function BalanceSheet({
  * picture. Debts are said in words underneath rather than drawn as negative
  * slices, which a pie cannot show.
  */
+/**
+ * What you are worth on the date shown, how it moved since the date before,
+ * and what it is made of: one bar for what you own, one for what you owe.
+ */
+function Headline({
+  snapshot,
+  previous,
+  classes,
+}: {
+  snapshot: Snapshot;
+  previous: Snapshot | null;
+  classes: AssetClass[];
+}) {
+  const t = useT();
+  const w = t.wealth;
+  const byClass = (pick: (l: WealthLine) => number) =>
+    classes
+      .map((k) => ({
+        key: k.key,
+        name: k.name,
+        color: k.color ?? FALLBACK_COLOR,
+        value: snapshot.lines.filter((l) => l.bucket === k.key).reduce((a, l) => a + Math.max(pick(l), 0), 0),
+      }))
+      .filter((p) => p.value > 0);
+  const owned = byClass((l) => (classes.find((k) => k.key === l.bucket)?.kind === "liability" ? 0 : l.grossValueMinor));
+  const owed = byClass((l) =>
+    classes.find((k) => k.key === l.bucket)?.kind === "liability" ? l.grossValueMinor + l.debtMinor : l.debtMinor,
+  );
+  const move = previous ? snapshot.netWorthMinor - previous.netWorthMinor : null;
+  const pct = previous && previous.netWorthMinor !== 0 && move !== null ? (move / Math.abs(previous.netWorthMinor)) * 100 : null;
+  return (
+    <Panel>
+      <PanelBody className="space-y-6">
+        <div>
+          <p className="eyebrow">{w.netWorthOn(longDate(snapshot.takenOn, t.common.months))}</p>
+          <p className="tnum mt-1 text-[34px] leading-tight text-ink">{fmtMoney(snapshot.netWorthMinor)}</p>
+          {move !== null && previous && (
+            <p className={cn("tnum mt-1 text-[12.5px]", move >= 0 ? "text-positive" : "text-negative")}>
+              {move >= 0 ? "+" : "−"}
+              {fmtMoney(Math.abs(move))}
+              {pct !== null && ` (${move >= 0 ? "↑" : "↓"}${Math.abs(pct).toFixed(1)}%)`}{" "}
+              <span className="text-ink-3">{w.versus(longDate(previous.takenOn, t.common.months))}</span>
+            </p>
+          )}
+        </div>
+        <CompositionBar title={w.owned} total={fmtMoney(owned.reduce((a, p) => a + p.value, 0))} parts={owned} format={fmtMoney} />
+        <CompositionBar title={w.owed} total={fmtMoney(owed.reduce((a, p) => a + p.value, 0))} parts={owed} format={fmtMoney} />
+      </PanelBody>
+    </Panel>
+  );
+}
+
 function Composition({ snapshot, classes }: { snapshot: Snapshot; classes: AssetClass[] }) {
   const t = useT();
   const w = t.wealth;

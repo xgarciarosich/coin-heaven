@@ -7,6 +7,7 @@ import type { Category, CategoryUsage, Rule } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useT } from "@/lib/i18n";
 import { PALETTE, nextColour } from "@/lib/colours";
+import { CATEGORY_ICONS, CategoryBadge, iconFor } from "@/lib/categoryIcons";
 import { move } from "@/lib/useReorder";
 import { Grip, Reorderable } from "@/components/ui/reorderable";
 
@@ -48,12 +49,13 @@ export function CategoriesTab({
 
 /* ---------------------------------------------------------- categories -- */
 
-type Draft = { name: string; kind: string; color: string };
+type Draft = { name: string; kind: string; color: string; icon: string | null };
 const blank = (used: (string | null)[]): Draft => ({
   name: "",
   kind: "expense",
   // A colour nobody is using yet, so a new category is told apart at a glance.
   color: nextColour(used),
+  icon: null,
 });
 
 function CategoryManager({
@@ -82,7 +84,7 @@ function CategoryManager({
 
   const commit = (id: number | null, d: Draft) =>
     api
-      .categorySave(id, d.name, d.kind, d.color)
+      .categorySave(id, d.name, d.kind, d.color, d.icon)
       .then(() => {
         setEditing(null);
         setAdding(false);
@@ -144,7 +146,7 @@ function CategoryManager({
             return editing === c.id ? (
               <CategoryForm
                 key={c.id}
-                initial={{ name: c.name, kind: c.kind, color: c.color ?? SWATCHES[0]! }}
+                initial={{ name: c.name, kind: c.kind, color: c.color ?? SWATCHES[0]!, icon: c.icon }}
                 onSave={(d) => commit(c.id, d)}
                 onCancel={() => setEditing(null)}
               />
@@ -158,10 +160,7 @@ function CategoryManager({
                 )}
               >
                 <Grip handle={grip} label={t.settings.dragCategory} className="-ml-2" />
-                <span
-                  className="size-2.5 shrink-0 rounded-full"
-                  style={{ background: c.color ?? "var(--ink-3)" }}
-                />
+                <CategoryBadge name={c.name} icon={c.icon} color={c.color} size="sm" />
                 <span className="w-44 shrink-0 truncate text-[12.5px] text-ink">{c.name}</span>
                 <span
                   className={cn(
@@ -274,6 +273,32 @@ function CategoryForm({
               />
             ))}
           </div>
+        </div>
+      </div>
+      <div className="space-y-1.5">
+        <span className="eyebrow block">{t.settings.icon}</span>
+        <div className="flex flex-wrap gap-1">
+          {CATEGORY_ICONS.map(({ key, Icon }) => {
+            // With no choice made, the guessed icon shows as the chosen one.
+            const on = draft.icon === key || (draft.icon === null && iconFor(draft.name) === Icon);
+            return (
+              <button
+                key={key}
+                type="button"
+                aria-label={key}
+                title={key}
+                aria-pressed={on}
+                onClick={() => setDraft({ ...draft, icon: key })}
+                className={cn(
+                  "grid size-7 place-items-center rounded-md border transition-colors",
+                  on ? "border-ink text-ink" : "border-transparent text-ink-3 hover:text-ink",
+                )}
+                style={on ? { color: draft.color, background: `color-mix(in srgb, ${draft.color} 14%, transparent)` } : undefined}
+              >
+                <Icon className="size-3.5" strokeWidth={1.75} />
+              </button>
+            );
+          })}
         </div>
       </div>
 

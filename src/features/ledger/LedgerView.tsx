@@ -214,6 +214,7 @@ export function LedgerView({ modules }: { modules: ModuleToggles | null }) {
           <BudgetsView year={year} categories={categories} onChanged={refreshAll} />
         ) : sub === "overview" ? (
           <CashFlowAnalytics
+            categories={categories}
             summary={summary}
             monthly={monthly}
             yearly={yearly}

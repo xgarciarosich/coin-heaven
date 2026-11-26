@@ -158,10 +158,10 @@ const mockClasses = [
 
 /** Categories, kept so a reorder in dev mode survives a refresh. */
 const mockCategories = [
-    { id: 1, parentId: null, name: "Salary", kind: "income", color: "#22c55e", sortOrder: 10, txnCount: 12 },
-    { id: 4, parentId: null, name: "Housing", kind: "expense", color: "#f97316", sortOrder: 40, txnCount: 24 },
-    { id: 5, parentId: null, name: "Food & groceries", kind: "expense", color: "#eab308", sortOrder: 50, txnCount: 96 },
-    { id: 7, parentId: null, name: "Leisure & travel", kind: "expense", color: "#a855f7", sortOrder: 70, txnCount: 31 },
+    { id: 1, parentId: null, name: "Salary", kind: "income", color: "#22c55e", sortOrder: 10, txnCount: 12, icon: null },
+    { id: 4, parentId: null, name: "Housing", kind: "expense", color: "#f97316", sortOrder: 40, txnCount: 24, icon: null },
+    { id: 5, parentId: null, name: "Food & groceries", kind: "expense", color: "#eab308", sortOrder: 50, txnCount: 96, icon: null },
+    { id: 7, parentId: null, name: "Leisure & travel", kind: "expense", color: "#a855f7", sortOrder: 70, txnCount: 31, icon: null },
 ];
 
 const mockTags: { id: number; name: string; color: string | null }[] = [
