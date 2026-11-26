@@ -52,6 +52,62 @@ pub struct Recurring {
     /// Still going: the last payment is recent enough that the next is not
     /// yet overdue by much.
     pub active: bool,
+    /// The last time the price moved, when it moved by enough to matter.
+    pub price_change: Option<PriceChange>,
+}
+
+/// A recurring payment that settled at a new price.
+#[derive(Serialize, Debug, Clone, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct PriceChange {
+    pub from_minor: i64,
+    pub to_minor: i64,
+    /// The first payment at the new price.
+    pub on: String,
+    /// The move, in basis points of the old price: 1000 is +10%.
+    pub change_bps: i64,
+}
+
+/// A move of a tenth or more is a price change; less is noise, rounding or a
+/// currency wobble.
+const MATERIAL_BPS: i64 = 1000;
+
+/// Two amounts are the same price when they are within 2% of each other.
+fn same_price(a: i64, b: i64) -> bool {
+    (a - b).abs() * 50 <= a.max(b)
+}
+
+/// The latest step from one steady price to another, if there was one.
+///
+/// "Steady" is what keeps a utility bill, whose amount wanders every month,
+/// from being read as a string of price changes: the old price has to have
+/// been paid at least twice, and every payment since the change has to be at
+/// the new one.
+fn price_step(amounts: &[(NaiveDate, i64)]) -> Option<PriceChange> {
+    let n = amounts.len();
+    if n < 3 {
+        return None;
+    }
+    let new = amounts[n - 1].1;
+    // Walk back over the run at the new price.
+    let mut start = n - 1;
+    while start > 0 && same_price(amounts[start - 1].1, new) {
+        start -= 1;
+    }
+    if start < 2 {
+        return None;
+    }
+    let old = amounts[start - 1].1;
+    if !same_price(amounts[start - 2].1, old) || old <= 0 {
+        return None;
+    }
+    let change_bps = (new - old) * 10_000 / old;
+    (change_bps.abs() >= MATERIAL_BPS).then(|| PriceChange {
+        from_minor: old,
+        to_minor: new,
+        on: amounts[start].0.to_string(),
+        change_bps,
+    })
 }
 
 #[derive(Serialize, Debug)]
@@ -166,12 +222,19 @@ pub fn detect(c: &rusqlite::Connection, today: NaiveDate) -> AppResult<Recurring
                 continue;
             }
             let mut amounts: Vec<i64> = g.iter().map(|r| r.minor).collect();
-            let typical = median(&mut amounts);
+            let mut typical = median(&mut amounts);
+            let price_change = price_step(&g.iter().map(|r| (r.on, r.minor)).collect::<Vec<_>>());
             let tight = g
                 .iter()
                 .filter(|r| (r.minor - typical).abs() * 100 <= typical * 8)
                 .count();
-            let varies = tight * 10 < g.len() * 7;
+            let mut varies = tight * 10 < g.len() * 7;
+            // A payment that moved to a new steady price costs the new price
+            // now, and did not "vary": it changed once.
+            if let Some(p) = &price_change {
+                typical = p.to_minor;
+                varies = false;
+            }
             // A weekly payment of a different amount each time is a habit —
             // the shop, the café — not something that is charged to you.
             if varies && matches!(label, "weekly" | "fortnightly") {
@@ -202,6 +265,7 @@ pub fn detect(c: &rusqlite::Connection, today: NaiveDate) -> AppResult<Recurring
                 next_on: (last + Duration::days(days)).to_string(),
                 yearly_minor: typical * 365 / days,
                 active,
+                price_change,
             });
         }
     }
@@ -295,5 +359,37 @@ mod tests {
         // Irregular gaps are not a rhythm.
         assert_eq!(classify(&[3, 40, 12, 90, 5]), None);
         assert_eq!(classify(&[20, 45, 10]), None);
+    }
+
+    fn series(v: &[i64]) -> Vec<(NaiveDate, i64)> {
+        let d0 = NaiveDate::from_ymd_opt(2026, 1, 5).unwrap();
+        v.iter()
+            .enumerate()
+            .map(|(i, a)| (d0 + Duration::days(30 * i as i64), *a))
+            .collect()
+    }
+
+    #[test]
+    fn a_steady_price_that_steps_up_is_a_price_change() {
+        let p = price_step(&series(&[1299, 1299, 1299, 1499, 1499])).unwrap();
+        assert_eq!((p.from_minor, p.to_minor), (1299, 1499));
+        assert_eq!(p.change_bps, 1539);
+        assert_eq!(p.on, "2026-04-05");
+        // A rise on the very last payment counts too.
+        assert!(price_step(&series(&[999, 999, 1199])).is_some());
+        // A cut is a change as well, with a negative sign.
+        assert!(price_step(&series(&[2000, 2000, 1500])).unwrap().change_bps < 0);
+    }
+
+    #[test]
+    fn small_moves_and_wandering_bills_are_not_price_changes() {
+        // 5% is under the line.
+        assert_eq!(price_step(&series(&[1000, 1000, 1050, 1050])), None);
+        // A utility bill: different every month, no steady price before.
+        assert_eq!(price_step(&series(&[8400, 9100, 7600, 9900, 8800])), None);
+        // A one-off spike that went back is not a new price.
+        assert_eq!(price_step(&series(&[1000, 1000, 1500, 1000])), None);
+        // Too little history.
+        assert_eq!(price_step(&series(&[1000, 1500])), None);
     }
 }

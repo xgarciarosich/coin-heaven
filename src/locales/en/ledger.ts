@@ -19,6 +19,8 @@ export const ledger = {
   },
   views: { happened: "What happened", budget: "Against budget", recurring: "Recurring" },
   recurring: {
+    since: (d: string) => `since ${d}`,
+    priceChangeHint: (from: string, d: string) => `Was ${from} until ${d}`,
     notOne: (name: string) => `Not a recurring payment: ${name}`,
     notRecurring: (n: number) => `Set aside as not recurring · ${n}`,
     notRecurringNote: "You said these are not recurring payments. They are not counted anywhere. Nothing was deleted from your transactions.",
@@ -62,6 +64,29 @@ export const ledger = {
   events: "Events",
   ofBudget: (v: string) => `of ${v}`,
   transactions: (n: number | null) => (n === null ? "Transactions" : `Transactions · ${n}`),
+  insights: {
+    title: "Worth a look",
+    more: (n: number) => `${n} more`,
+    fewer: "Show fewer",
+    gotIt: "Got it",
+    gotItHint: "Hide this until its numbers change",
+    spikeTitle: (cat: string, month: string) => `${cat} ran high in ${month}`,
+    spikeBody: (spent: string, usual: string, over: string) =>
+      `${spent}, against a usual ${usual} a month: ${over} more than normal.`,
+    priceTitle: (name: string, pct: string) => `${name} went up ${pct}`,
+    priceBody: (from: string, to: string, on: string, yearly: string) =>
+      `From ${from} to ${to}, since ${on}. That is about ${yearly} more a year.`,
+    budgetTitle: (cat: string) => `${cat} is heading over budget`,
+    budgetBody: (spent: string, budget: string, projected: string) =>
+      `${spent} spent of ${budget} this month. At this pace the month ends near ${projected}.`,
+    savingsUpTitle: "You are keeping more of what comes in",
+    savingsDownTitle: "You are keeping less of what comes in",
+    savingsBody: (now: string, before: string) =>
+      `${now} of your income stayed with you over the last three months, against ${before} in the three before.`,
+    idleTitle: (months: string) => `About ${months} months of spending sits in cash`,
+    idleBody: (liquid: string, monthly: string, buffer: string, beyond: string) =>
+      `${liquid} in cash and accounts, and you spend about ${monthly} a month. Beyond a ${buffer}-month cushion, ${beyond} could be working harder.`,
+  },
   manager: {
     tabDone: "Transactions",
     tabUpcoming: "Upcoming",

@@ -16,6 +16,7 @@ import { Panel, PanelBody, PanelHead } from "@/components/ui/panel";
 import { fmtAxis, fmtBps, fmtMajor, fmtMoney, minorToMajor } from "@/lib/money";
 import type { CashflowSummary, Category, Matrix, PeriodTotals, PlSummary } from "@/lib/types";
 import { CashFlowSankey } from "./CashFlowSankey";
+import { InsightFeed } from "./InsightFeed";
 import { CategoryBadge } from "@/lib/categoryIcons";
 import { CategoryMatrix } from "./CategoryMatrix";
 import { cn } from "@/lib/utils";
@@ -88,6 +89,7 @@ export function CashFlowAnalytics({
 
   return (
     <div className="space-y-5">
+      <InsightFeed />
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <Kpi
           label={t.ledger.analytics.moneyIn}

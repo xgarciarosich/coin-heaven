@@ -69,6 +69,7 @@ import type {
   PeriodTotals,
   TxnEdit,
   TxnNew,
+  Insight,
   Tag,
   SplitLine,
   FireView,
@@ -294,6 +295,9 @@ export const api = {
   /** The amount is not editable: it came from a statement. */
   txnUpdate: (id: number, edit: TxnEdit) => call<void>("txn_update", { id, edit }),
   txnCreate: (txn: TxnNew) => call<number>("txn_create", { txn }),
+  insightList: () => call<Insight[]>("insight_list"),
+  insightDismiss: (i: Pick<Insight, "kind" | "subject" | "fingerprint">) =>
+    call<void>("insight_dismiss", { kind: i.kind, subject: i.subject, fingerprint: i.fingerprint }),
   tagList: () => call<Tag[]>("tag_list"),
   tagSave: (id: number | null, name: string, color: string | null) =>
     call<number>("tag_save", { id, name, color }),

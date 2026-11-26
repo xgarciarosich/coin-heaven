@@ -130,6 +130,8 @@ pub fn run() {
             commands::ledger::pl_summary,
             commands::ledger::txn_update,
             commands::ledger::txn_create,
+            commands::insights::insight_list,
+            commands::insights::insight_dismiss,
             commands::tags::tag_list,
             commands::tags::tag_save,
             commands::tags::tag_delete,

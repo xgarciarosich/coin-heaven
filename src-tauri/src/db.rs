@@ -48,6 +48,7 @@ static MIGRATIONS: Lazy<Migrations<'static>> = Lazy::new(|| {
         M::up(include_str!("../migrations/0021_plan_custom_split.sql")),
         M::up(include_str!("../migrations/0022_deals.sql")),
         M::up(include_str!("../migrations/0023_tags_and_splits.sql")),
+        M::up(include_str!("../migrations/0024_insights.sql")),
     ])
 });
 
@@ -209,7 +210,7 @@ mod tests {
         let path = dir.path().join("atlas.db");
 
         let db = Db::open(&path, &test_key()).unwrap();
-        assert_eq!(db.schema_version().unwrap(), 23);
+        assert_eq!(db.schema_version().unwrap(), 24);
         let cats: i64 = db
             .with(|c| Ok(c.query_row("SELECT count(*) FROM pl_category", [], |r| r.get(0))?))
             .unwrap();

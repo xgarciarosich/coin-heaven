@@ -21,6 +21,8 @@ export const ledger: Dict["ledger"] = {
   },
   views: { happened: "Qué pasó", budget: "Frente al presupuesto", recurring: "Recurrentes" },
   recurring: {
+    since: (d: string) => `desde ${d}`,
+    priceChangeHint: (from: string, d: string) => `Costaba ${from} hasta el ${d}`,
     notOne: (name) => `No es un pago recurrente: ${name}`,
     notRecurring: (n) => `Apartados por no ser recurrentes · ${n}`,
     notRecurringNote: "Has dicho que estos no son pagos recurrentes. No se cuentan en ningún sitio. No se ha borrado nada de tus transacciones.",
@@ -64,6 +66,29 @@ export const ledger: Dict["ledger"] = {
   events: "Eventos",
   ofBudget: (v) => `de ${v}`,
   transactions: (n) => (n === null ? "Movimientos" : `Movimientos · ${n}`),
+  insights: {
+    title: "Merece un vistazo",
+    more: (n: number) => `${n} más`,
+    fewer: "Ver menos",
+    gotIt: "Entendido",
+    gotItHint: "Ocultar hasta que cambien sus cifras",
+    spikeTitle: (cat: string, month: string) => `${cat} se disparó en ${month.toLowerCase()}`,
+    spikeBody: (spent: string, usual: string, over: string) =>
+      `${spent}, frente a unos ${usual} habituales al mes: un ${over} más de lo normal.`,
+    priceTitle: (name: string, pct: string) => `${name} ha subido un ${pct}`,
+    priceBody: (from: string, to: string, on: string, yearly: string) =>
+      `De ${from} a ${to}, desde el ${on}. Son unos ${yearly} más al año.`,
+    budgetTitle: (cat: string) => `${cat} va camino de pasarse del presupuesto`,
+    budgetBody: (spent: string, budget: string, projected: string) =>
+      `${spent} gastados de ${budget} este mes. A este ritmo el mes acabará cerca de ${projected}.`,
+    savingsUpTitle: "Te quedas con más de lo que entra",
+    savingsDownTitle: "Te quedas con menos de lo que entra",
+    savingsBody: (now: string, before: string) =>
+      `En los últimos tres meses te quedaste con el ${now} de tus ingresos, frente al ${before} en los tres anteriores.`,
+    idleTitle: (months: string) => `Tienes unos ${months} meses de gastos en liquidez`,
+    idleBody: (liquid: string, monthly: string, buffer: string, beyond: string) =>
+      `${liquid} en efectivo y cuentas, y gastas unos ${monthly} al mes. Por encima de un colchón de ${buffer} meses, ${beyond} podrían rendir más.`,
+  },
   manager: {
     tabDone: "Movimientos",
     tabUpcoming: "Próximos",

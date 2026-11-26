@@ -898,6 +898,27 @@ export interface Recurring {
   nextOn: string;
   yearlyMinor: Minor;
   active: boolean;
+  /** The last time the price moved by a tenth or more. */
+  priceChange: PriceChange | null;
+}
+
+export interface PriceChange {
+  fromMinor: Minor;
+  toMinor: Minor;
+  /** The first payment at the new price. */
+  on: string;
+  /** 1000 is +10%. */
+  changeBps: number;
+}
+
+/** A note about your money; the UI writes the sentence from its numbers. */
+export interface Insight {
+  kind: "spending_spike" | "price_rise" | "budget_at_risk" | "savings_rate" | "idle_cash";
+  subject: string;
+  severity: "watch" | "good" | "info";
+  fingerprint: string;
+  numbers: Record<string, number>;
+  words: Record<string, string>;
 }
 
 export interface RecurringReport {

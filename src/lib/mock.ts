@@ -421,6 +421,13 @@ export const mockResponses: Record<string, (args?: never) => unknown> = {
   category_list: () => [...mockCategories].sort((a, b) => a.sortOrder - b.sortOrder),
   event_save: () => 2,
   txn_create: () => 9999,
+  insight_list: () => [
+    { kind: "budget_at_risk", subject: "cat:7", severity: "watch", fingerprint: "a", numbers: { spent: 18000, budget: 20000, projected: 31000, categoryId: 7 }, words: { category: "Leisure & travel" } },
+    { kind: "price_rise", subject: "rec:fibreline", severity: "watch", fingerprint: "b", numbers: { from: 3490, to: 3990, changeBps: 1432, yearlyExtra: 6000 }, words: { name: "FIBRELINE INTERNET", on: "2026-08-08" } },
+    { kind: "spending_spike", subject: "cat:5", severity: "watch", fingerprint: "c", numbers: { spent: 62000, usual: 41000, overBps: 5122, categoryId: 5 }, words: { category: "Food & groceries", month: "2026-10" } },
+    { kind: "savings_rate", subject: "savings", severity: "good", fingerprint: "d", numbers: { nowBps: 3400, beforeBps: 2600 }, words: {} },
+  ],
+  insight_dismiss: () => undefined,
   tag_list: () => mockTags.map((g) => ({ ...g, txnCount: g.id === 1 ? 10 : 1 })),
   tag_save: (args?: { name?: string }) => {
     const found = mockTags.find((g) => g.name.toLowerCase() === (args?.name ?? "").trim().toLowerCase());
@@ -800,11 +807,11 @@ export const mockResponses: Record<string, (args?: never) => unknown> = {
   market_clear: () => 26,
   recurring_list: () => {
     const all = [
-      { key: "fibreline|monthly", name: "FIBRELINE INTERNET", categoryName: "Subscriptions", every: "monthly", typicalMinor: 3990, varies: false, count: 14, firstOn: "2025-08-08", lastOn: "2026-09-08", nextOn: "2026-10-08", yearlyMinor: 48545, active: true },
-      { key: "fitclub|monthly", name: "FITCLUB GYM", categoryName: "Health", every: "monthly", typicalMinor: 3400, varies: false, count: 14, firstOn: "2025-08-15", lastOn: "2026-09-15", nextOn: "2026-10-15", yearlyMinor: 41366, active: true },
-      { key: "electra|monthly", name: "ELECTRA ENERGY", categoryName: "Housing", every: "monthly", typicalMinor: 8900, varies: true, count: 14, firstOn: "2025-08-05", lastOn: "2026-09-05", nextOn: "2026-10-05", yearlyMinor: 108283, active: true },
-      { key: "safehome|monthly", name: "SAFEHOME INSURANCE", categoryName: null, every: "yearly", typicalMinor: 18000, varies: false, count: 2, firstOn: "2025-03-15", lastOn: "2026-03-15", nextOn: "2027-03-15", yearlyMinor: 18000, active: true },
-      { key: "oldgym|monthly", name: "OLDGYM CLUB", categoryName: "Health", every: "monthly", typicalMinor: 3000, varies: false, count: 3, firstOn: "2026-01-20", lastOn: "2026-03-20", nextOn: "2026-04-19", yearlyMinor: 36500, active: false }];
+      { key: "fibreline|monthly", name: "FIBRELINE INTERNET", categoryName: "Subscriptions", every: "monthly", typicalMinor: 3990, varies: false, count: 14, firstOn: "2025-08-08", lastOn: "2026-09-08", nextOn: "2026-10-08", yearlyMinor: 48545, active: true, priceChange: { fromMinor: 3490, toMinor: 3990, on: "2026-08-08", changeBps: 1432 } },
+      { key: "fitclub|monthly", name: "FITCLUB GYM", categoryName: "Health", every: "monthly", typicalMinor: 3400, varies: false, count: 14, firstOn: "2025-08-15", lastOn: "2026-09-15", nextOn: "2026-10-15", yearlyMinor: 41366, active: true, priceChange: null },
+      { key: "electra|monthly", name: "ELECTRA ENERGY", categoryName: "Housing", every: "monthly", typicalMinor: 8900, varies: true, count: 14, firstOn: "2025-08-05", lastOn: "2026-09-05", nextOn: "2026-10-05", yearlyMinor: 108283, active: true, priceChange: null },
+      { key: "safehome|monthly", name: "SAFEHOME INSURANCE", categoryName: null, every: "yearly", typicalMinor: 18000, varies: false, count: 2, firstOn: "2025-03-15", lastOn: "2026-03-15", nextOn: "2027-03-15", yearlyMinor: 18000, active: true, priceChange: null },
+      { key: "oldgym|monthly", name: "OLDGYM CLUB", categoryName: "Health", every: "monthly", typicalMinor: 3000, varies: false, count: 3, firstOn: "2026-01-20", lastOn: "2026-03-20", nextOn: "2026-04-19", yearlyMinor: 36500, active: false, priceChange: null }];
     const shown = all.filter((i) => !mockNotRecurring.has(i.key));
     const yearly = shown.filter((i) => i.active).reduce((a, i) => a + i.yearlyMinor, 0);
     return {

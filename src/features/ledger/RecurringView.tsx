@@ -3,7 +3,7 @@ import { Panel, PanelBody, PanelHead } from "@/components/ui/panel";
 import { X } from "lucide-react";
 import { Banner, Button, Empty } from "@/components/ui/controls";
 import { api } from "@/lib/ipc";
-import { fmtMoney, fmtMoneyExact } from "@/lib/money";
+import { fmtBps, fmtMoney, fmtMoneyExact } from "@/lib/money";
 import { fmtDate } from "@/lib/region";
 import type { Recurring, RecurringReport } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -152,6 +152,18 @@ function Table({
               <td className="tnum py-2.5 pr-4 text-right text-[12.5px] text-ink">
                 {i.varies ? "≈ " : ""}
                 {fmtMoneyExact(i.typicalMinor)}
+                {i.priceChange && (
+                  <span
+                    className={cn(
+                      "mt-0.5 block text-[10.5px]",
+                      i.priceChange.changeBps > 0 ? "text-negative" : "text-positive",
+                    )}
+                    title={r.priceChangeHint(fmtMoneyExact(i.priceChange.fromMinor), fmtDate(i.priceChange.on))}
+                  >
+                    {i.priceChange.changeBps > 0 ? "↑" : "↓"} {fmtBps(Math.abs(i.priceChange.changeBps), 0)}{" "}
+                    {r.since(fmtDate(i.priceChange.on))}
+                  </span>
+                )}
               </td>
               <td className="tnum py-2.5 pr-4 text-right text-[12px] text-ink-3">
                 {muted ? r.lastPaid(fmtDate(i.lastOn)) : fmtDate(i.nextOn)}
