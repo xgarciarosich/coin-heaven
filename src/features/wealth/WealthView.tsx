@@ -29,6 +29,7 @@ import { Grip, Reorderable } from "@/components/ui/reorderable";
 import { fmtAxis, fmtCompact, fmtDecimal, fmtMajor, fmtMoney, minorToMajor } from "@/lib/money";
 import type { AssetClass, AssetKind, Snapshot, WealthLine } from "@/lib/types";
 import { CompositionBar } from "@/components/ui/composition-bar";
+import { GoalsPanel } from "./GoalsPanel";
 import { cn } from "@/lib/utils";
 import { useT } from "@/lib/i18n";
 import { region } from "@/lib/region";
@@ -274,6 +275,8 @@ export function WealthView() {
                 classes={classes}
               />
             )}
+
+            <GoalsPanel refreshKey={`${snapshots.length}:${latest?.id ?? 0}:${latest?.netWorthMinor ?? 0}`} />
 
             <Panel>
               <PanelHead

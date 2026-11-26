@@ -36,6 +36,7 @@ import { AutoCategorise } from "./AutoCategorise";
 import { CategoriesTab } from "./CategoriesTab";
 import { DeleteEvent, EventForm } from "./EventEditor";
 import { UpcomingList } from "./Upcoming";
+import { MonthlyReview } from "./MonthlyReview";
 import { CategoryBadge, iconFor } from "@/lib/categoryIcons";
 
 const msg = (e: unknown) => (e instanceof Error ? e.message : String(e));
@@ -64,6 +65,8 @@ export function TransactionManager({
   batches,
   onChanged,
   onImport,
+  onOverview,
+  onOpenWealth,
 }: {
   year: number;
   years: number[];
@@ -75,6 +78,8 @@ export function TransactionManager({
   /** Something that other screens read has changed. */
   onChanged: () => void;
   onImport: () => void;
+  onOverview: () => void;
+  onOpenWealth: (() => void) | undefined;
 }) {
   const t = useT();
   const m = t.ledger.manager;
@@ -212,6 +217,17 @@ export function TransactionManager({
           </button>
         </Banner>
       )}
+
+      <MonthlyReview
+        onReview={() => {
+          setList("done");
+          setOnlyReview(true);
+          setFiltersOpen(true);
+        }}
+        onMatches={onImport}
+        onNetWorth={onOpenWealth}
+        onInsights={onOverview}
+      />
 
       {/* ------------------------------------------------ actions + totals */}
       <div className="flex flex-wrap items-center justify-end gap-2">

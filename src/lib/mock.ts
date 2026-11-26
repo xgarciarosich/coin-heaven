@@ -348,10 +348,11 @@ function fakeRun(p: SimParams): SimResult {
 }
 
 const status: AppStatus = {
-  schemaVersion: 4,
+  schemaVersion: 25,
   unlocked: true,
   dbPath: "~/Library/Application Support/com.coinheaven.app/atlas.db",
-  version: "1.0.0",
+  // The version being built, so "What's new" can be tried in the browser.
+  version: __APP_VERSION__,
 };
 
 const unlock: UnlockStatus = {
@@ -428,6 +429,23 @@ export const mockResponses: Record<string, (args?: never) => unknown> = {
     { kind: "savings_rate", subject: "savings", severity: "good", fingerprint: "d", numbers: { nowBps: 3400, beforeBps: 2600 }, words: {} },
   ],
   insight_dismiss: () => undefined,
+  goal_list: () => ({
+    asOf: "2026-06-30",
+    lines: [
+      { bucket: "cash", className: "Cash", label: "Savings account", valueMinor: 2_400_000, freeMinor: 900_000 },
+      { bucket: "cash", className: "Cash", label: "Current account", valueMinor: 450_000, freeMinor: 450_000 },
+      { bucket: "equities", className: "Equities", label: "Index fund", valueMinor: 6_500_000, freeMinor: 6_500_000 },
+    ],
+    goals: [
+      { id: 1, name: "Emergency fund", targetMinor: 1_500_000, targetOn: null, basis: "balance", startOn: "2026-01-01", status: "active", dealId: null,
+        lines: [{ bucket: "cash", label: "Savings account", earmarkMinor: 1_500_000 }], savedMinor: 1_500_000, progressBps: 10_000, leftMinor: 0, perMonthMinor: null },
+      { id: 2, name: "Deposit for the Valencia flat", targetMinor: 4_000_000, targetOn: "2027-09-30", basis: "contributions", startOn: "2026-03-01", status: "active", dealId: 1,
+        lines: [{ bucket: "equities", label: "Index fund", earmarkMinor: null }], savedMinor: 1_150_000, progressBps: 2875, leftMinor: 2_850_000, perMonthMinor: 285_000 },
+    ],
+  }),
+  goal_save: () => 3,
+  goal_set_status: () => undefined,
+  goal_delete: () => undefined,
   tag_list: () => mockTags.map((g) => ({ ...g, txnCount: g.id === 1 ? 10 : 1 })),
   tag_save: (args?: { name?: string }) => {
     const found = mockTags.find((g) => g.name.toLowerCase() === (args?.name ?? "").trim().toLowerCase());

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, Check, Plus, X } from "lucide-react";
+import { ArrowLeft, Check, Plus, X, Target } from "lucide-react";
 import { Panel, PanelBody, PanelHead } from "@/components/ui/panel";
 import { Button, Segmented, SelectField, TextField } from "@/components/ui/controls";
 import { Amount } from "@/components/ui/amount";
@@ -269,7 +269,7 @@ export function DealEditor({
           </Panel>
         </div>
 
-        <Results inputs={inputs} result={result} targets={targets} onTargets={onTargets} />
+        <Results dealId={deal.id} name={name} inputs={inputs} result={result} targets={targets} onTargets={onTargets} />
       </div>
     </div>
   );
@@ -288,11 +288,15 @@ function Section({ title, children }: { title: readonly string[]; children: Reac
 }
 
 function Results({
+  dealId,
+  name,
   inputs,
   result,
   targets,
   onTargets,
 }: {
+  dealId: number;
+  name: string;
   inputs: DealInputs;
   result: DealResult | null;
   targets: DealTargets;
@@ -302,6 +306,7 @@ function Results({
   const d = t.deals;
   const r = d.results;
   const na = r.na;
+  const [goalMade, setGoalMade] = useState(false);
   if (!result) {
     return (
       <Panel className="xl:sticky xl:top-6">
@@ -336,6 +341,33 @@ function Results({
           <Row label={r.total} value={fmtMoney(result.totalCostMinor)} strong />
           <Row label={r.loan} value={result.loanMinor ? `−${fmtMoney(result.loanMinor)}` : na} />
           <Row label={r.equity} value={fmtMoney(result.equityMinor)} strong />
+          {result.equityMinor > 0 && (
+            <div className="pt-1.5">
+              {goalMade ? (
+                <p className="text-[11.5px] text-positive">{d.goalMade}</p>
+              ) : (
+                <Button
+                  variant="ghost"
+                  onClick={() =>
+                    api
+                      .goalSave(null, {
+                        name: d.goalName(name.trim() || d.defaultName),
+                        targetMinor: result.equityMinor,
+                        targetOn: null,
+                        basis: "contributions",
+                        lines: [],
+                        dealId,
+                      })
+                      .then(() => setGoalMade(true))
+                      .catch(() => setGoalMade(false))
+                  }
+                >
+                  <Target className="size-3" strokeWidth={1.75} />
+                  {d.saveForDeposit}
+                </Button>
+              )}
+            </div>
+          )}
         </Group>
 
         <Group title={r.eachMonth}>

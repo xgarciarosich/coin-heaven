@@ -11,6 +11,7 @@ pub mod autocat;
 pub mod budget;
 pub mod deals;
 pub mod export;
+pub mod goals;
 pub mod import;
 pub mod insights;
 pub mod ledger;

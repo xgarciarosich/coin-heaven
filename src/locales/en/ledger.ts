@@ -87,6 +87,14 @@ export const ledger = {
     idleBody: (liquid: string, monthly: string, buffer: string, beyond: string) =>
       `${liquid} in cash and accounts, and you spend about ${monthly} a month. Beyond a ${buffer}-month cushion, ${beyond} could be working harder.`,
   },
+  review: {
+    title: (month: string) => `${month} review`,
+    later: "Done for this month",
+    uncategorised: (n: number) => `${n} transaction${n === 1 ? "" : "s"} waiting for a category`,
+    matches: (n: number) => `${n} possible transfer${n === 1 ? "" : "s"} or split${n === 1 ? "" : "s"} to confirm`,
+    netWorth: "Update your net worth",
+    insights: (n: number) => `${n} note${n === 1 ? "" : "s"} worth a look`,
+  },
   manager: {
     tabDone: "Transactions",
     tabUpcoming: "Upcoming",

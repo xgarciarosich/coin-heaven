@@ -110,10 +110,10 @@ remove it again from the same place.
 
 | Where | What it is for |
 |---|---|
-| **Cash flow → Overview** | Where your money goes by category and month, and your budgets |
+| **Cash flow → Overview** | Where your money goes by category and month, and your budgets. Notes worth a look sit on top: a category running high, a subscription that went up, a budget heading over |
 | **Cash flow → Monthly plan** | A quick "what is left this month" worksheet |
 | **Cash flow → Transaction manager** | Every transaction by day, with search and filters. Click one to edit it, split it across categories or tag it. **Upcoming** shows the recurring payments due next |
-| **Net worth** | What you own and owe on any date, a portfolio, and its return |
+| **Net worth** | What you own and owe on any date, goals you are saving for, a portfolio, and its return |
 | **Independence** | When work could become optional, and what moves that date |
 | **Simulator** | A property plan you write yourself |
 | **Opportunities** | Properties you are looking at: cost, cash flow and return, kept or put aside |

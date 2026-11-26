@@ -1,6 +1,8 @@
 import type { Dict } from "../en";
 
 export const common: Dict["common"] = {
+  whatsNew: "Novedades",
+  gotIt: "Entendido",
   cancel: "Cancelar",
   save: "Guardar",
   edit: "Editar",

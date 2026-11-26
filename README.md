@@ -32,12 +32,14 @@ open so you can see exactly what it does.
   Categorise a merchant once and it remembers. Split a receipt across
   categories, tag what cuts across them ("Holiday", "Work expense") and see
   the recurring payments coming up. Budgets and a month-by-category view sit
-  next to your transactions.
+  next to your transactions, and short notes point out what changed: a
+  category running high, a subscription that got dearer.
 - **Monthly plan.** The spreadsheet most people already keep: boxes of income
   and spending in any order, and what is left at the bottom.
 - **Net worth.** A balance sheet per date, a portfolio with recurring buys, and
   a return that accounts for when you put money in. Buys known only by their
-  amount can be priced on their own day, in one click.
+  amount can be priced on their own day, in one click. Goals set money aside
+  from your accounts, and the same money never counts twice.
 - **Independence (FIRE).** When work becomes optional, in a sentence: tax on
   withdrawals, a pension bridge, and what would bring the date forward.
 - **Property simulator.** Each property with its own price, rent, purchase tax

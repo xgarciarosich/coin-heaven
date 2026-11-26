@@ -1,6 +1,9 @@
 import type { Dict } from "../en";
 
 export const deals: Dict["deals"] = {
+  saveForDeposit: "Ahorrar para esta entrada",
+  goalMade: "Añadida a tus metas en Patrimonio.",
+  goalName: (n: string) => `Entrada para ${n}`,
   eyebrow: "Inmobiliario",
   title: "Oportunidades",
   lede: "Prueba un inmueble antes de comprometerte: lo que costaría, lo que te daría cada mes y si merece la pena. Guarda los que salgan bien y aparta el resto.",

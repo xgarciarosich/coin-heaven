@@ -2,13 +2,17 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import path from "node:path";
+import { readFileSync } from "node:fs";
 
 const src = (p: string) => path.resolve(import.meta.dirname, p);
+// The version in one place, package.json, for the browser-only fixtures.
+const version = (JSON.parse(readFileSync(src("./package.json"), "utf8")) as { version: string }).version;
 
 // Tauri drives this dev server; the fixed port and strictPort are required so
 // the Rust side knows where to point the webview.
 export default defineConfig(({ command }) => ({
   plugins: [react(), tailwindcss()],
+  define: { __APP_VERSION__: JSON.stringify(version) },
   resolve: {
     alias: {
       "@": src("./src"),

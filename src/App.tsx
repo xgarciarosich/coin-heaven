@@ -9,6 +9,7 @@ import { SimulatorView } from "@/features/simulator/SimulatorView";
 import { DealsView } from "@/features/deals/DealsView";
 import { SetupGate } from "@/features/setup/SetupGate";
 import { LedgerView } from "@/features/ledger/LedgerView";
+import { WhatsNew } from "@/features/whatsnew/WhatsNew";
 import { WealthView } from "@/features/wealth/WealthView";
 import { FireView } from "@/features/fire/FireView";
 import { ChatView } from "@/features/assistant/ChatView";
@@ -164,6 +165,7 @@ export default function App() {
         modules={settings?.modules ?? null}
         newVersion={newVersion}
       />
+      <WhatsNew version={status?.version ?? null} />
       {/* Keyed on privacy so every screen re-formats its amounts at once. */}
       <main key={privacy ? "hidden" : "shown"} className="flex-1 overflow-y-auto">
         {tab === "simulator" ? (
@@ -171,7 +173,7 @@ export default function App() {
         ) : tab === "deals" ? (
           <DealsView />
         ) : tab === "events" ? (
-          <LedgerView modules={settings?.modules ?? null} />
+          <LedgerView modules={settings?.modules ?? null} onOpenWealth={() => setTab("wealth")} />
         ) : tab === "wealth" ? (
           <WealthView />
         ) : tab === "fire" ? (

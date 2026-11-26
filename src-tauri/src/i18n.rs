@@ -403,6 +403,21 @@ const CATALOGUE: &[(&str, &str)] = &[
     ),
     ("a description is required", "hace falta una descripción"),
     ("a tag needs a name", "una etiqueta necesita un nombre"),
+    ("a goal needs a name", "una meta necesita un nombre"),
+    (
+        "a goal needs an amount to reach",
+        "una meta necesita una cantidad a alcanzar",
+    ),
+    (
+        "unknown way of counting a goal",
+        "forma desconocida de contar una meta",
+    ),
+    (
+        "that money is already set aside for another goal",
+        "ese dinero ya está reservado para otra meta",
+    ),
+    ("that goal no longer exists", "esa meta ya no existe"),
+    ("unknown goal status", "estado de meta desconocido"),
     (
         "a tag name can be at most 40 characters",
         "el nombre de una etiqueta puede tener como mucho 40 caracteres",

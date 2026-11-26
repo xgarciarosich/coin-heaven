@@ -1311,3 +1311,45 @@ export interface DealBook {
   deals: Deal[];
   targets: DealTargets;
 }
+
+// --- goals -------------------------------------------------------------------
+
+export interface GoalLine {
+  bucket: string;
+  label: string;
+  /** null: the whole line. */
+  earmarkMinor: Minor | null;
+}
+
+export interface GoalInput {
+  name: string;
+  targetMinor: Minor;
+  targetOn: string | null;
+  basis: "balance" | "contributions";
+  lines: GoalLine[];
+  dealId: number | null;
+}
+
+export interface Goal extends GoalInput {
+  id: number;
+  startOn: string;
+  status: "active" | "done" | "archived";
+  savedMinor: Minor;
+  progressBps: number;
+  leftMinor: Minor;
+  perMonthMinor: Minor | null;
+}
+
+export interface GoalLineOption {
+  bucket: string;
+  className: string;
+  label: string;
+  valueMinor: Minor;
+  freeMinor: Minor;
+}
+
+export interface GoalBook {
+  goals: Goal[];
+  lines: GoalLineOption[];
+  asOf: string | null;
+}

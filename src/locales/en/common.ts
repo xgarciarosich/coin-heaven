@@ -1,4 +1,6 @@
 export const common = {
+  whatsNew: "What’s new",
+  gotIt: "Got it",
   cancel: "Cancel",
   save: "Save",
   edit: "Edit",

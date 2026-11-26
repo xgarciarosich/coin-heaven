@@ -35,7 +35,13 @@ const VIEW_KEY = "coinheaven.overview.view";
  * rather than its own destination in the sidebar: the act of loading a
  * statement sits beside the only screens that show what loading it did.
  */
-export function LedgerView({ modules }: { modules: ModuleToggles | null }) {
+export function LedgerView({
+  modules,
+  onOpenWealth,
+}: {
+  modules: ModuleToggles | null;
+  onOpenWealth?: () => void;
+}) {
   const t = useT();
   const showImport = modules?.import ?? true;
   const showLedger = modules?.ledger ?? true;
@@ -232,6 +238,11 @@ export function LedgerView({ modules }: { modules: ModuleToggles | null }) {
             batches={batches}
             onChanged={refreshAll}
             onImport={() => setSub("import")}
+            onOverview={() => {
+              setView("happened");
+              setSub("overview");
+            }}
+            onOpenWealth={onOpenWealth}
           />
         )}
       </div>

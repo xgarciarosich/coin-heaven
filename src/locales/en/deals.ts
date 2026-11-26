@@ -1,4 +1,7 @@
 export const deals = {
+  saveForDeposit: "Save for this deposit",
+  goalMade: "Added to your goals in Net worth.",
+  goalName: (n: string) => `Deposit for ${n}`,
   eyebrow: "Real estate",
   title: "Opportunities",
   lede: "Try a property before you commit: what it would cost, what it would earn each month and whether it is worth it. Keep the ones that work and put the rest aside.",

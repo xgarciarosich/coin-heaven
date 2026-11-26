@@ -70,6 +70,9 @@ import type {
   TxnEdit,
   TxnNew,
   Insight,
+  Goal,
+  GoalBook,
+  GoalInput,
   Tag,
   SplitLine,
   FireView,
@@ -295,6 +298,10 @@ export const api = {
   /** The amount is not editable: it came from a statement. */
   txnUpdate: (id: number, edit: TxnEdit) => call<void>("txn_update", { id, edit }),
   txnCreate: (txn: TxnNew) => call<number>("txn_create", { txn }),
+  goalList: () => call<GoalBook>("goal_list"),
+  goalSave: (id: number | null, goal: GoalInput) => call<number>("goal_save", { id, goal }),
+  goalSetStatus: (id: number, status: Goal["status"]) => call<void>("goal_set_status", { id, status }),
+  goalDelete: (id: number) => call<void>("goal_delete", { id }),
   insightList: () => call<Insight[]>("insight_list"),
   insightDismiss: (i: Pick<Insight, "kind" | "subject" | "fingerprint">) =>
     call<void>("insight_dismiss", { kind: i.kind, subject: i.subject, fingerprint: i.fingerprint }),

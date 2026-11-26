@@ -89,6 +89,14 @@ export const ledger: Dict["ledger"] = {
     idleBody: (liquid: string, monthly: string, buffer: string, beyond: string) =>
       `${liquid} en efectivo y cuentas, y gastas unos ${monthly} al mes. Por encima de un colchón de ${buffer} meses, ${beyond} podrían rendir más.`,
   },
+  review: {
+    title: (month: string) => `Repaso de ${month.toLowerCase()}`,
+    later: "Hecho este mes",
+    uncategorised: (n: number) => `${n} movimiento${n === 1 ? "" : "s"} sin categoría`,
+    matches: (n: number) => `${n} posible${n === 1 ? "" : "s"} traspaso${n === 1 ? "" : "s"} o reparto${n === 1 ? "" : "s"} por confirmar`,
+    netWorth: "Actualiza tu patrimonio",
+    insights: (n: number) => `${n} nota${n === 1 ? "" : "s"} que merece${n === 1 ? "" : "n"} un vistazo`,
+  },
   manager: {
     tabDone: "Movimientos",
     tabUpcoming: "Próximos",
