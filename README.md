@@ -29,8 +29,10 @@ open so you can see exactly what it does.
 - **Cash flow.** Drop in a `.csv`, `.xlsx` or PDF statement from your bank.
   Coin Heaven works out the layout by reading it, so there is nothing to
   configure. Importing an overlapping statement only adds what is new.
-  Categorise a merchant once and it remembers. Budgets, recurring payments and
-  a month-by-category view sit next to your transactions.
+  Categorise a merchant once and it remembers. Split a receipt across
+  categories, tag what cuts across them ("Holiday", "Work expense") and see
+  the recurring payments coming up. Budgets and a month-by-category view sit
+  next to your transactions.
 - **Monthly plan.** The spreadsheet most people already keep: boxes of income
   and spending in any order, and what is left at the bottom.
 - **Net worth.** A balance sheet per date, a portfolio with recurring buys, and

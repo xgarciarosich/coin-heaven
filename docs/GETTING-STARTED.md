@@ -112,6 +112,7 @@ remove it again from the same place.
 |---|---|
 | **Cash flow → Overview** | Where your money goes by category and month, and your budgets |
 | **Cash flow → Monthly plan** | A quick "what is left this month" worksheet |
+| **Cash flow → Transaction manager** | Every transaction by day, with search and filters. Click one to edit it, split it across categories or tag it. **Upcoming** shows the recurring payments due next |
 | **Net worth** | What you own and owe on any date, a portfolio, and its return |
 | **Independence** | When work could become optional, and what moves that date |
 | **Simulator** | A property plan you write yourself |

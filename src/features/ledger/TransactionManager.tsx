@@ -35,6 +35,7 @@ import { RemoveImport } from "@/features/import/RemoveImport";
 import { AutoCategorise } from "./AutoCategorise";
 import { CategoriesTab } from "./CategoriesTab";
 import { DeleteEvent, EventForm } from "./EventEditor";
+import { UpcomingList } from "./Upcoming";
 
 const msg = (e: unknown) => (e instanceof Error ? e.message : String(e));
 type GroupBy = "day" | "month" | "category";
@@ -110,6 +111,7 @@ export function TransactionManager({
   const [bulkDeleting, setBulkDeleting] = useState(false);
   const [panel, setPanel] = useState<{ kind: "new" } | { kind: "edit"; id: number } | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [list, setList] = useState<"done" | "upcoming">("done");
   const [managing, setManaging] = useState(false);
   const [tidying, setTidying] = useState(false);
   const [showEvents, setShowEvents] = useState(false);
@@ -329,7 +331,21 @@ export function TransactionManager({
       )}
 
       {/* ------------------------------------------------------- the list */}
+      <div className="w-64">
+        <Segmented
+          options={[
+            ["done", m.tabDone],
+            ["upcoming", m.tabUpcoming],
+          ]}
+          value={list}
+          onChange={setList}
+        />
+      </div>
       <Panel>
+        {list === "upcoming" ? (
+          <UpcomingList categories={categories} />
+        ) : (
+        <>
         <div className="space-y-3 border-b border-rule px-4 py-3">
           <div className="flex flex-wrap items-center gap-2">
             <label className="flex min-w-[14rem] flex-1 items-center gap-2 rounded-md border border-rule bg-surface px-2.5 py-1.5 focus-within:border-brass">
@@ -463,6 +479,8 @@ export function TransactionManager({
               setBatchId(null);
             }}
           />
+        )}
+        </>
         )}
       </Panel>
 
