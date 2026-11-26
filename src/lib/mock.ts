@@ -415,6 +415,7 @@ export const mockResponses: Record<string, (args?: never) => unknown> = {
   },
   category_list: () => [...mockCategories].sort((a, b) => a.sortOrder - b.sortOrder),
   event_save: () => 2,
+  txn_create: () => 9999,
   event_set_closed: () => undefined,
   event_delete: () => undefined,
   event_usage: () => ({ name: "Venice Trip 2026", defaultCategoryName: "Leisure & travel", txnCount: 14, txnOnDefault: 9, ruleCount: 1 }),
@@ -487,7 +488,13 @@ export const mockResponses: Record<string, (args?: never) => unknown> = {
       importBatchId: null, importFile: null,
     });
     const shown = want === null ? rows : rows.filter((r) => r.importBatchId === want);
-    return { total: shown.length, rows: shown };
+    const real = shown.filter((r) => !r.isNeutralTransfer);
+    return {
+      total: shown.length,
+      rows: shown,
+      incomeMinor: real.reduce((n, r) => n + Math.max(r.amountMinor, 0), 0),
+      expenseMinor: real.reduce((n, r) => n + Math.min(r.amountMinor, 0), 0),
+    };
   }) as never,
   snapshot_list: () => {
     const at = (

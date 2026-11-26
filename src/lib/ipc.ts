@@ -68,6 +68,7 @@ import type {
   EventUsage,
   PeriodTotals,
   TxnEdit,
+  TxnNew,
   FireView,
   Snapshot,
   SnapshotInput,
@@ -289,6 +290,7 @@ export const api = {
 
   /** The amount is not editable: it came from a statement. */
   txnUpdate: (id: number, edit: TxnEdit) => call<void>("txn_update", { id, edit }),
+  txnCreate: (txn: TxnNew) => call<number>("txn_create", { txn }),
   /** For good: a deleted row does not come back when its statement is re-imported. */
   txnDelete: (ids: number[]) => call<number>("txn_delete", { ids }),
   /** Years derived from the data, so a new year appears with no code change. */

@@ -129,6 +129,7 @@ pub fn run() {
             commands::ledger::txn_link_reimbursement,
             commands::ledger::pl_summary,
             commands::ledger::txn_update,
+            commands::ledger::txn_create,
             commands::ledger::txn_delete,
             commands::ledger::txn_years,
             commands::ledger::cashflow_monthly,

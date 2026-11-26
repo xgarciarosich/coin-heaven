@@ -14,6 +14,7 @@
 use crate::error::{AppError, AppResult};
 use crate::money::Money;
 use crate::state::AppState;
+use rusqlite::OptionalExtension;
 use serde::{Deserialize, Serialize};
 use tauri::State;
 
@@ -406,11 +407,16 @@ pub struct LedgerRow {
 pub struct Ledger {
     pub rows: Vec<LedgerRow>,
     pub total: i64,
+    /// Everything that came in across the whole filter, not just this page.
+    /// Moves between your own accounts are left out of both sums.
+    pub income_minor: Money,
+    /// Everything that went out, as a negative number.
+    pub expense_minor: Money,
 }
 
 #[tauri::command]
 pub fn txn_list(state: State<'_, AppState>, filter: TxnFilter) -> AppResult<Ledger> {
-    let limit = filter.limit.unwrap_or(200).clamp(1, 1000);
+    let limit = filter.limit.unwrap_or(200).clamp(1, 5000);
     let offset = filter.offset.unwrap_or(0).max(0);
 
     // Every clause is parameterised; only the fixed fragments are concatenated,
@@ -471,6 +477,16 @@ pub fn txn_list(state: State<'_, AppState>, filter: TxnFilter) -> AppResult<Ledg
             rusqlite::params_from_iter(args.iter().map(|b| b.as_ref())),
             |r| r.get(0),
         )?;
+        let sums_sql = format!(
+            "SELECT COALESCE(SUM(CASE WHEN t.amount_minor > 0 THEN t.amount_minor END), 0),
+                    COALESCE(SUM(CASE WHEN t.amount_minor < 0 THEN t.amount_minor END), 0)
+             {base}{where_sql} AND t.is_neutral_transfer = 0"
+        );
+        let (income, expense): (i64, i64) = c.query_row(
+            &sums_sql,
+            rusqlite::params_from_iter(args.iter().map(|b| b.as_ref())),
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )?;
 
         let sql = format!(
             "SELECT t.id, t.booked_on, t.description_raw, t.counterparty, t.amount_minor,
@@ -520,7 +536,12 @@ pub fn txn_list(state: State<'_, AppState>, filter: TxnFilter) -> AppResult<Ledg
                 },
             )?
             .collect::<Result<Vec<_>, _>>()?;
-        Ok(Ledger { rows, total })
+        Ok(Ledger {
+            rows,
+            total,
+            income_minor: Money::from_minor(income),
+            expense_minor: Money::from_minor(expense),
+        })
     })
 }
 
@@ -716,6 +737,80 @@ pub struct TxnEdit {
     pub clear_parent: Option<bool>,
     pub is_neutral_transfer: Option<bool>,
     pub notes: Option<String>,
+}
+
+/// A transaction typed by hand: cash spent, or a line a bank never exported.
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TxnNew {
+    pub account_id: i64,
+    pub booked_on: String,
+    pub description: String,
+    pub amount_minor: i64,
+    pub category_id: Option<i64>,
+    pub project_id: Option<i64>,
+    #[serde(default)]
+    pub is_neutral_transfer: bool,
+    pub notes: Option<String>,
+}
+
+#[tauri::command]
+pub fn txn_create(state: State<'_, AppState>, txn: TxnNew) -> AppResult<i64> {
+    let id = state.db()?.with(|c| create(c, &txn))?;
+    state.backup.mark_dirty();
+    Ok(id)
+}
+
+pub fn create(c: &rusqlite::Connection, n: &TxnNew) -> AppResult<i64> {
+    chrono::NaiveDate::parse_from_str(&n.booked_on, "%Y-%m-%d")
+        .map_err(|_| AppError::Invalid("date must be YYYY-MM-DD".into()))?;
+    let description = n.description.trim();
+    if description.is_empty() {
+        return Err(AppError::Invalid("a description is required".into()));
+    }
+    if n.amount_minor == 0 {
+        return Err(AppError::Invalid(
+            "an amount of zero is not a transaction — delete it instead".into(),
+        ));
+    }
+    let currency: String = c
+        .query_row(
+            "SELECT currency FROM account WHERE id = ?1",
+            [n.account_id],
+            |r| r.get(0),
+        )
+        .optional()?
+        .ok_or_else(|| AppError::Invalid("that account no longer exists".into()))?;
+    let notes = n.notes.as_deref().map(str::trim).filter(|s| !s.is_empty());
+    // A typed line has no statement to be recognised in again, so its
+    // fingerprint only has to be unique.
+    let hash = format!("manual-{:032x}", rand::random::<u128>());
+    c.execute(
+        "INSERT INTO txn (account_id, booked_on, amount_minor, currency,
+                          description_raw, description_norm, category_override_id,
+                          categorized_by, project_id, is_neutral_transfer, notes,
+                          needs_review, dedupe_hash)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, 0, ?12)",
+        rusqlite::params![
+            n.account_id,
+            n.booked_on,
+            n.amount_minor,
+            currency,
+            description,
+            crate::security::pii::normalise_description(description),
+            n.category_id,
+            if n.category_id.is_some() {
+                "user"
+            } else {
+                "none"
+            },
+            n.project_id,
+            i64::from(n.is_neutral_transfer),
+            notes,
+            hash
+        ],
+    )?;
+    Ok(c.last_insert_rowid())
 }
 
 /// Edit a single transaction — any part of it.
@@ -1001,4 +1096,51 @@ pub fn cashflow_summary(
             transaction_count: count,
         })
     })
+}
+
+#[cfg(test)]
+mod create_tests {
+    use super::*;
+
+    #[test]
+    fn a_typed_transaction_is_stored_and_checked() {
+        let dir = tempfile::tempdir().unwrap();
+        let db = crate::db::Db::open(
+            &dir.path().join("t.db"),
+            &secrecy::SecretString::from("0".repeat(64)),
+        )
+        .unwrap();
+        db.with(|c| {
+            c.execute(
+                "INSERT INTO account (name, kind, currency) VALUES ('Cash', 'checking', 'EUR')",
+                [],
+            )?;
+            let acct = c.last_insert_rowid();
+            let new = |amount: i64, desc: &str| TxnNew {
+                account_id: acct,
+                booked_on: "2026-03-04".into(),
+                description: desc.into(),
+                amount_minor: amount,
+                category_id: None,
+                project_id: None,
+                is_neutral_transfer: false,
+                notes: Some("  ".into()),
+            };
+            let a = create(c, &new(-1250, " Market "))?;
+            // Two identical typed lines are two purchases, not a duplicate.
+            let b = create(c, &new(-1250, " Market "))?;
+            assert_ne!(a, b);
+            let (desc, notes): (String, Option<String>) = c.query_row(
+                "SELECT description_raw, notes FROM txn WHERE id = ?1",
+                [a],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )?;
+            assert_eq!(desc, "Market");
+            assert_eq!(notes, None);
+            assert!(create(c, &new(0, "x")).is_err());
+            assert!(create(c, &new(5, "  ")).is_err());
+            Ok(())
+        })
+        .unwrap();
+    }
 }

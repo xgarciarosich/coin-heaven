@@ -485,6 +485,22 @@ export interface LedgerRow {
 export interface Ledger {
   rows: LedgerRow[];
   total: number;
+  /** Across the whole filter; moves between your own accounts left out. */
+  incomeMinor: Minor;
+  /** Negative. */
+  expenseMinor: Minor;
+}
+
+/** A transaction typed by hand. */
+export interface TxnNew {
+  accountId: number;
+  bookedOn: string;
+  description: string;
+  amountMinor: Minor;
+  categoryId: number | null;
+  projectId: number | null;
+  isNeutralTransfer: boolean;
+  notes: string | null;
 }
 
 export interface PlLine {
