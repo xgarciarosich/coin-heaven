@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { CategoryField } from "@/components/ui/category-picker";
 import { Bot, Check, ChevronDown, Sparkles, X } from "lucide-react";
 import { Panel, PanelBody, PanelHead } from "@/components/ui/panel";
 import { Banner, Button, Empty, SelectField } from "@/components/ui/controls";
@@ -319,20 +320,13 @@ function Group({
           {fmtMoney(g.totalMinor)}
         </span>
 
-        <SelectField
-          value={value ?? ""}
+        <CategoryField
+          categories={categories}
+          value={value}
           className="w-44 shrink-0"
-          onChange={(e) =>
-            onChange(e.currentTarget.value ? Number(e.currentTarget.value) : null)
-          }
-        >
-          <option value="">{t.ledger.autocat.skip}</option>
-          {categories.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
-            </option>
-          ))}
-        </SelectField>
+          onChange={onChange}
+          emptyLabel={t.ledger.autocat.skip}
+        />
 
         {events.length > 0 && (
           <SelectField

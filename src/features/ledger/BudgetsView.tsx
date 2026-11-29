@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { CategoryField } from "@/components/ui/category-picker";
 import { Plus, Trash2, Wand2, X } from "lucide-react";
 import { Panel, PanelBody, PanelHead } from "@/components/ui/panel";
 import {
@@ -639,17 +640,12 @@ function BudgetForm({
 
   return (
     <div className="grid grid-cols-1 gap-3 border-b border-rule bg-brass-wash/30 px-5 py-4 sm:grid-cols-4">
-      <SelectField
+      <CategoryField
         label={b.category}
-        value={categoryId ?? ""}
-        onChange={(e) => setCategoryId(Number(e.currentTarget.value))}
-      >
-        {categories.map((c) => (
-          <option key={c.id} value={c.id}>
-            {c.name}
-          </option>
-        ))}
-      </SelectField>
+        categories={categories}
+        value={categoryId}
+        onChange={(id) => id !== null && setCategoryId(id)}
+      />
       <SelectField
         label={b.plannedAs}
         value={scope}

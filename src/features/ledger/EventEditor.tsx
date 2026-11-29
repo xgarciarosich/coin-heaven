@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
+import { CategoryField } from "@/components/ui/category-picker";
 import { Tag, X } from "lucide-react";
-import { Banner, Button, Checkbox, SelectField, TextField } from "@/components/ui/controls";
+import { Banner, Button, Checkbox, TextField } from "@/components/ui/controls";
 import { api } from "@/lib/ipc";
 import { majorToMinor, minorToMajor } from "@/lib/money";
 import type { Category, EventInput, EventItem, EventUsage } from "@/lib/types";
@@ -99,18 +100,13 @@ export function EventForm({
           onChange={(e) => setName(e.currentTarget.value)}
           onKeyDown={(e) => e.key === "Enter" && save()}
         />
-        <SelectField
+        <CategoryField
           label={l.rollsUpTo}
-          value={categoryId ?? ""}
+          categories={categories}
+          value={categoryId}
           className="w-44"
-          onChange={(e) => setCategoryId(Number(e.currentTarget.value))}
-        >
-          {categories.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
-            </option>
-          ))}
-        </SelectField>
+          onChange={(id) => id !== null && setCategoryId(id)}
+        />
         <TextField
           label={l.budget}
           value={budget}

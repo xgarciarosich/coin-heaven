@@ -11,6 +11,7 @@ import {
   SlidersHorizontal,
   Trash2,
   X,
+  Shapes,
 } from "lucide-react";
 import { Panel, PanelBody, PanelHead } from "@/components/ui/panel";
 import { Banner, Button, Empty, Segmented, SelectField, TextField } from "@/components/ui/controls";
@@ -28,6 +29,7 @@ import type {
   SplitLine,
   Tag,
 } from "@/lib/types";
+import { CategoryField, CategoryPicker } from "@/components/ui/category-picker";
 import { cn } from "@/lib/utils";
 import { useT } from "@/lib/i18n";
 import type { Dict } from "@/locales/en";
@@ -407,14 +409,13 @@ export function TransactionManager({
                   </option>
                 ))}
               </SelectField>
-              <SelectField label={t.ledger.category} value={categoryId ?? ""} onChange={(e) => setCategoryId(e.currentTarget.value ? Number(e.currentTarget.value) : null)}>
-                <option value="">{t.ledger.allCategories}</option>
-                {categories.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </SelectField>
+              <CategoryField
+                label={t.ledger.category}
+                categories={categories}
+                value={categoryId}
+                onChange={setCategoryId}
+                emptyLabel={t.ledger.allCategories}
+              />
               <SelectField label={t.ledger.event} value={projectId ?? ""} onChange={(e) => setProjectId(e.currentTarget.value ? Number(e.currentTarget.value) : null)}>
                 <option value="">{t.ledger.allEvents}</option>
                 {events.map((e) => (
@@ -515,14 +516,16 @@ export function TransactionManager({
               {t.ledger.sameMerchant(sameMerchantIds.length)}
             </Button>
           )}
-          <SelectField value="" className="w-40" onChange={(e) => e.currentTarget.value && assign([...selected], Number(e.currentTarget.value), null)}>
-            <option value="">{t.ledger.setCategory}</option>
-            {categories.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </SelectField>
+          <CategoryPicker
+            categories={categories}
+            value={null}
+            onChange={(id) => id !== null && assign([...selected], id, null)}
+            label={t.ledger.setCategory}
+            className="inline-flex h-8 items-center gap-1.5 rounded-md border border-rule bg-surface px-2.5 text-[12px] text-ink-2 hover:border-brass/50 hover:text-ink"
+          >
+            <Shapes className="size-3.5" strokeWidth={1.75} />
+            {t.ledger.setCategory}
+          </CategoryPicker>
           {openEvents.length > 0 && (
             <SelectField value="" className="w-40" onChange={(e) => e.currentTarget.value && assign([...selected], null, Number(e.currentTarget.value))}>
               <option value="">{t.ledger.addToEvent}</option>
@@ -903,9 +906,7 @@ function TxnRow({
         </div>
       </div>
 
-      {/* The pill is the control: a plain select laid over it, so changing a
-          category is one click and the keyboard and screen readers get a
-          real list. */}
+      {/* The pill is the control: one click opens the category picker. */}
       {row.splitCount > 0 ? (
         <div className="hidden w-44 md:block">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-rule px-2.5 py-1 text-[11.5px] text-ink-2" title={m.splitHint}>
@@ -914,31 +915,22 @@ function TxnRow({
           </span>
         </div>
       ) : (
-        <div className="relative hidden w-44 md:block">
-        <span
+        <div className="hidden w-44 md:block">
+        <CategoryPicker
+          categories={categories}
+          value={row.categoryId}
+          onChange={onCategory}
+          emptyLabel={t.common.uncategorised}
+          label={m.changeCategory}
           className={cn(
-            "inline-flex max-w-full items-center gap-1.5 rounded-full px-2.5 py-1 text-[11.5px]",
-            row.categoryId === null && "border border-dashed border-rule text-ink-3",
+            "inline-flex max-w-full items-center gap-1.5 rounded-full px-2.5 py-1 text-[11.5px] transition-[filter] hover:brightness-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brass/60",
+            row.categoryId === null && "border border-dashed border-rule text-ink-3 hover:border-brass/50 hover:text-ink-2",
           )}
           style={row.categoryId !== null ? { background: wash(tint), color: tint } : undefined}
         >
           {row.categoryId !== null && <PillIcon className="size-3 shrink-0" strokeWidth={1.75} />}
           <span className="truncate">{row.categoryName ?? t.common.uncategorised}</span>
-        </span>
-        <select
-          aria-label={m.changeCategory}
-          title={m.changeCategory}
-          value={row.categoryId ?? ""}
-          onChange={(e) => onCategory(e.currentTarget.value ? Number(e.currentTarget.value) : null)}
-          className="absolute inset-0 cursor-pointer opacity-0"
-        >
-          <option value="">{t.common.uncategorised}</option>
-          {categories.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
-            </option>
-          ))}
-        </select>
+        </CategoryPicker>
       </div>
       )}
 
@@ -1118,18 +1110,13 @@ function TxnForm({
           ))}
         </SelectField>
       </div>
-      <SelectField
+      <CategoryField
         label={row && row.splitCount > 0 ? m.categoryWhenSplit : t.ledger.category}
-        value={categoryId ?? ""}
-        onChange={(e) => setCategoryId(e.currentTarget.value ? Number(e.currentTarget.value) : null)}
-      >
-        <option value="">{t.common.uncategorised}</option>
-        {categories.map((c) => (
-          <option key={c.id} value={c.id}>
-            {c.name}
-          </option>
-        ))}
-      </SelectField>
+        categories={categories}
+        value={categoryId}
+        onChange={setCategoryId}
+        emptyLabel={t.common.uncategorised}
+      />
       <SelectField label={t.ledger.event} value={projectId ?? ""} onChange={(e) => setProjectId(e.currentTarget.value ? Number(e.currentTarget.value) : null)}>
         <option value="">{t.common.none}</option>
         {events.map((e) => (
@@ -1583,22 +1570,13 @@ function SplitEditor({
       </div>
       {lines.map((l, i) => (
         <div key={i} className="grid grid-cols-[1fr_6.5rem_auto] items-center gap-2">
-          <select
-            value={l.categoryId ?? ""}
-            aria-label={t.ledger.category}
-            onChange={(e) => {
-              const v = e.currentTarget.value;
-              setLines(lines.map((x, j) => (j === i ? { ...x, categoryId: v ? Number(v) : null } : x)));
-            }}
-            className="w-full rounded-md border border-rule bg-surface px-2 py-1.5 text-[12px] text-ink outline-none focus:border-brass"
-          >
-            <option value="">{m.sameAsTxn}</option>
-            {categories.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
+          <CategoryField
+            categories={categories}
+            value={l.categoryId}
+            onChange={(id) => setLines(lines.map((x, j) => (j === i ? { ...x, categoryId: id } : x)))}
+            emptyLabel={m.sameAsTxn}
+            compact
+          />
           <Amount value={l.amount} ariaLabel={t.ledger.amount} onChange={(v) => setLines(lines.map((x, j) => (j === i ? { ...x, amount: Math.abs(v) } : x)))} />
           <button
             type="button"

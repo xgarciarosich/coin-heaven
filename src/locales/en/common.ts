@@ -21,6 +21,14 @@ export const common = {
   ],
   categoryKind: { income: "income", expense: "expense", neutral: "neutral" } as Record<string, string>,
   uncategorised: "Uncategorised",
+  categoryPicker: {
+    search: "Find a category",
+    recent: "Recent",
+    income: "Income",
+    expense: "Spending",
+    neutral: "Not counted",
+    none: "No category matches",
+  },
   backendDown: "The backend did not start",
   loadingScenario: "Loading scenario…",
 };

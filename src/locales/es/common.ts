@@ -23,6 +23,14 @@ export const common: Dict["common"] = {
   ],
   categoryKind: { income: "ingreso", expense: "gasto", neutral: "neutro" },
   uncategorised: "Sin categoría",
+  categoryPicker: {
+    search: "Buscar categoría",
+    recent: "Recientes",
+    income: "Ingresos",
+    expense: "Gastos",
+    neutral: "No cuenta",
+    none: "Ninguna categoría coincide",
+  },
   backendDown: "El motor de la aplicación no arrancó",
   loadingScenario: "Cargando escenario…",
 };
