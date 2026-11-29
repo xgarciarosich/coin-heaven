@@ -467,7 +467,7 @@ export function WrappedView({ year, categories, onClose }: { year: number; categ
     >
       <style>{WRAPPED_CSS}</style>
 
-      <div className="absolute inset-x-0 top-0 z-30 flex gap-1.5 px-6 pt-5">
+      <div className="absolute inset-x-0 top-0 z-50 flex gap-1.5 px-6 pt-5">
         {cards.map((c, k) => (
           <button key={c.key} type="button" aria-label={`${k + 1}`} onClick={() => setI(k)} className="h-[3px] flex-1 overflow-hidden rounded-full" style={{ background: `${skin.ink}33` }}>
             <span
@@ -480,7 +480,7 @@ export function WrappedView({ year, categories, onClose }: { year: number; categ
           </button>
         ))}
       </div>
-      <div className="absolute right-5 top-9 z-30 flex items-center gap-1">
+      <div className="absolute right-5 top-9 z-50 flex items-center gap-1">
         {cards.length > 0 && (
           <span className="tnum mr-2 text-[12px] font-medium" style={{ opacity: 0.6 }}>
             {String(i + 1).padStart(2, "0")} / {String(cards.length).padStart(2, "0")}
