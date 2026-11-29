@@ -1,0 +1,77 @@
+import type { Dict } from "../en";
+
+export const wrapped: Dict["wrapped"] = {
+  open: (y: number) => `Tu ${y}`,
+  openHint: "Tu año en dinero, tarjeta a tarjeta",
+  close: "Cerrar",
+  next: "Siguiente",
+  back: "Atrás",
+  pause: "Pausa",
+  play: "Seguir",
+  loading: "Sumando tu año…",
+  tooLittle: "Todavía no hay suficientes movimientos en este año para un resumen.",
+  intro: { kicker: "Coin Heaven", title: (y: number) => `Tu ${y}, en dinero`, sub: "Un repaso del año, calculado en este Mac con tus propios movimientos." },
+  kept: {
+    kicker: "Lo principal",
+    title: "Te sobraron",
+    rate: (r: string) => `El ${r} de todo lo que entró se quedó contigo.`,
+    lost: "Este año salió más de lo que entró.",
+    vsBetter: (d: string, y: number) => `${d} más que en ${y}.`,
+    vsWorse: (d: string, y: number) => `${d} menos que en ${y}.`,
+  },
+  flow: {
+    kicker: "Entradas y salidas",
+    came: "entraron",
+    went: "salieron",
+    lines: (n: string) => `en ${n} movimientos`,
+    tidy: (p: string) => `El ${p} tiene categoría. Bien ordenado.`,
+  },
+  category: {
+    kicker: "Donde fue la mayor parte",
+    share: (p: string) => `el ${p} de tu gasto`,
+    others: "Después",
+  },
+  merchant: {
+    kicker: "Tu sitio de siempre",
+    visits: (n: number) => `${n} visita${n === 1 ? "" : "s"}`,
+    spent: (v: string) => `${v} en todo el año`,
+  },
+  months: {
+    kicker: "Mes a mes",
+    priciest: "El mes más caro",
+    calmest: "El mes más tranquilo",
+  },
+  subs: {
+    kicker: "En bucle",
+    title: "Los pagos recurrentes te costaron",
+    perYear: "al año",
+    top: (name: string, v: string) => `El mayor: ${name}, ${v} al año.`,
+  },
+  worth: {
+    kicker: "Lo que tienes, menos lo que debes",
+    grew: "Tu patrimonio creció",
+    fell: "Tu patrimonio bajó",
+    span: (a: string, b: string) => `de ${a} a ${b}`,
+  },
+  versus: {
+    kicker: "Tú frente al año pasado",
+    spentLess: (v: string) => `Gastaste ${v} menos que el año anterior.`,
+    spentMore: (v: string) => `Gastaste ${v} más que el año anterior.`,
+    rate: (a: string, b: string) => `Tasa de ahorro: ${b} → ${a}`,
+  },
+  goals: {
+    kicker: "Metas",
+    title: (n: number) => (n === 1 ? "Una meta cumplida" : `${n} metas cumplidas`),
+  },
+  summary: {
+    kicker: "Tu año en una tarjeta",
+    save: "Guardar como imagen",
+    saved: "Guardada.",
+    note: "La imagen muestra tus importes. Se crea en este Mac y solo va donde la guardes.",
+    kept: "Te sobró",
+    rate: "Tasa de ahorro",
+    top: "Categoría principal",
+    regular: "Tu sitio de siempre",
+    worth: "Patrimonio",
+  },
+};

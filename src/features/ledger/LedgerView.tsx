@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { Sparkles } from "lucide-react";
+import { WrappedView } from "@/features/wrapped/WrappedView";
 import { CompareView } from "./CompareView";
 import { Banner, PageHead, Segmented, SelectField } from "@/components/ui/controls";
 import { api } from "@/lib/ipc";
@@ -49,6 +51,9 @@ export function LedgerView({
   // Set when another view sends the person to particular transactions;
   // dropped as soon as they move elsewhere.
   const [focus, setFocus] = useState<TxnFocus | null>(null);
+  const [wrapped, setWrapped] = useState(false);
+  // December and January are when a year in review is wanted.
+  const season = [11, 0].includes(new Date().getMonth());
   const setSub = (s: SubTab) => {
     setFocus(null);
     setSubState(s);
@@ -184,16 +189,32 @@ export function LedgerView({
             {/* Recurring payments are read over the whole history, so there
                 is no year to pick. */}
             {view !== "recurring" && view !== "compare" ? (
+              <div className="flex items-center gap-3">
               <label className="flex items-center gap-2">
-                <span className="eyebrow">{t.ledger.year}</span>
-                <SelectField className="w-28" value={year} onChange={(e) => setYear(Number(e.currentTarget.value))}>
-                  {(years.length > 0 ? years : [year]).map((y) => (
-                    <option key={y} value={y}>
-                      {y}
-                    </option>
-                  ))}
-                </SelectField>
-              </label>
+                  <span className="eyebrow">{t.ledger.year}</span>
+                  <SelectField className="w-28" value={year} onChange={(e) => setYear(Number(e.currentTarget.value))}>
+                    {(years.length > 0 ? years : [year]).map((y) => (
+                      <option key={y} value={y}>
+                        {y}
+                      </option>
+                    ))}
+                  </SelectField>
+                </label>
+                <button
+                  type="button"
+                  onClick={() => setWrapped(true)}
+                  title={t.wrapped.openHint}
+                  className={cn(
+                    "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] transition-colors",
+                    season
+                      ? "bg-ink text-surface hover:bg-ink/85"
+                      : "border border-rule text-ink-2 hover:border-brass/50 hover:text-ink",
+                  )}
+                >
+                  <Sparkles className="size-3.5 text-brass" strokeWidth={1.75} />
+                  {t.wrapped.open(year)}
+                </button>
+              </div>
             ) : (
               <span />
             )}
@@ -259,6 +280,7 @@ export function LedgerView({
           />
         )}
       </div>
+      {wrapped && <WrappedView year={year} categories={categories} onClose={() => setWrapped(false)} />}
     </div>
   );
 }

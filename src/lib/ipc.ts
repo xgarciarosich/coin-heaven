@@ -109,6 +109,9 @@ const standalone =
   typeof window !== "undefined" &&
   !("__TAURI_INTERNALS__" in window);
 
+/** False in the browser preview, where there is no desktop app behind the page. */
+export const isDesktop = !standalone;
+
 async function call<T>(cmd: string, args?: Record<string, unknown>): Promise<T> {
   if (standalone) {
     const { mockInvoke } = await import("@fixtures");
@@ -299,6 +302,8 @@ export const api = {
   txnUpdate: (id: number, edit: TxnEdit) => call<void>("txn_update", { id, edit }),
   txnCreate: (txn: TxnNew) => call<number>("txn_create", { txn }),
   goalList: () => call<GoalBook>("goal_list"),
+  /** Write a PNG the UI drew to a path the person chose. */
+  pictureSavePng: (path: string, dataB64: string) => call<void>("picture_save_png", { path, dataB64 }),
   goalSave: (id: number | null, goal: GoalInput) => call<number>("goal_save", { id, goal }),
   goalSetStatus: (id: number, status: Goal["status"]) => call<void>("goal_set_status", { id, status }),
   goalDelete: (id: number) => call<void>("goal_delete", { id }),

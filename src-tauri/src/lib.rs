@@ -131,6 +131,7 @@ pub fn run() {
             commands::ledger::txn_update,
             commands::ledger::txn_create,
             commands::goals::goal_list,
+            commands::picture::picture_save_png,
             commands::goals::goal_save,
             commands::goals::goal_set_status,
             commands::goals::goal_delete,

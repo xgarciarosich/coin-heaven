@@ -71,6 +71,19 @@ const CATALOGUE: &[(&str, &str)] = &[
     ),
     ("{} is not a folder", "{} no es una carpeta"),
     (
+        "the picture must be saved as a .png file",
+        "la imagen se tiene que guardar como archivo .png",
+    ),
+    (
+        "the folder for the picture does not exist",
+        "la carpeta para la imagen no existe",
+    ),
+    ("the picture is too large", "la imagen es demasiado grande"),
+    (
+        "the picture could not be read",
+        "no se ha podido leer la imagen",
+    ),
+    (
         "cannot encode path: {}",
         "no se puede codificar la ruta: {}",
     ),
