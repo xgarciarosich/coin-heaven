@@ -33,7 +33,9 @@ open so you can see exactly what it does.
   categories, tag what cuts across them ("Holiday", "Work expense") and see
   the recurring payments coming up. Budgets and a month-by-category view sit
   next to your transactions, and short notes point out what changed: a
-  category running high, a subscription that got dearer.
+  category running high, a subscription that got dearer. Compare any two
+  months or years side by side, and at the end of the year, look back on it
+  card by card and keep a one-page picture of it.
 - **Monthly plan.** The spreadsheet most people already keep: boxes of income
   and spending in any order, and what is left at the bottom.
 - **Net worth.** A balance sheet per date, a portfolio with recurring buys, and

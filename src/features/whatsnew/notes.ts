@@ -10,6 +10,23 @@ export interface Release {
 
 export const RELEASES: readonly Release[] = [
   {
+    version: "1.8.0",
+    en: [
+      "Your year: a full-screen look back at the year, card by card, with a one-page picture of it to save. Open it with “Your 2026” beside the year on the Cash flow overview.",
+      "Compare: any month against another, a year against another, or this year so far against the same stretch of last year. Each amount opens the transactions behind it.",
+      "Choosing a category now shows each one's icon and colour, with search and your recent choices first.",
+      "Many small fixes: amounts always grouped (€7.172, not €7172), placeholders while figures load, a tighter transaction list, clearer chart dates.",
+      "The cash flow Sankey is gone; the overview is back to the table and charts.",
+    ],
+    es: [
+      "Tu año: un repaso del año a pantalla completa, tarjeta a tarjeta, con una imagen de una página para guardar. Se abre con «Tu 2026», junto al año en el resumen de Cash flow.",
+      "Comparar: un mes frente a otro, un año frente a otro, o lo que va de año frente al mismo tramo del año pasado. Cada importe abre los movimientos que hay detrás.",
+      "Al elegir una categoría se ven su icono y su color, con búsqueda y tus elecciones recientes primero.",
+      "Muchos arreglos pequeños: importes siempre agrupados (€7.172, no €7172), marcadores mientras cargan las cifras, una lista de movimientos más compacta, fechas más claras en los gráficos.",
+      "Desaparece el diagrama Sankey; el resumen vuelve a la tabla y los gráficos.",
+    ],
+  },
+  {
     version: "1.7.0",
     en: [
       "Goals in Net worth: a target, a date if you want one, and the accounts that hold the money. The same money cannot count for two goals.",
