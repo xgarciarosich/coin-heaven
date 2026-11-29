@@ -8,7 +8,7 @@ export const wrapped = {
   play: "Play",
   loading: "Adding up your year…",
   tooLittle: "There is not enough booked in this year for a review yet.",
-  intro: { kicker: "Coin Heaven", title: (y: number) => `Your ${y}, in money`, sub: "A look back at the year, worked out on this Mac from your own transactions." },
+  intro: { kicker: "Coin Heaven", title: (y: number) => `Your ${y}, in money`, lead: "Your year in money", sub: "A look back at the year, worked out on this Mac from your own transactions." },
   kept: {
     kicker: "The headline",
     title: "You kept",
@@ -62,6 +62,12 @@ export const wrapped = {
     title: (n: number) => (n === 1 ? "One goal reached" : `${n} goals reached`),
   },
   summary: {
+    income: "Came in",
+    spent: "Went out",
+    where: "Where it went",
+    byMonth: "Spending by month",
+    ringLabel: "kept of what came in",
+    footer: "Made on this Mac with Coin Heaven",
     kicker: "Your year on one card",
     save: "Save as picture",
     saved: "Saved.",

@@ -10,7 +10,7 @@ export const wrapped: Dict["wrapped"] = {
   play: "Seguir",
   loading: "Sumando tu año…",
   tooLittle: "Todavía no hay suficientes movimientos en este año para un resumen.",
-  intro: { kicker: "Coin Heaven", title: (y: number) => `Tu ${y}, en dinero`, sub: "Un repaso del año, calculado en este Mac con tus propios movimientos." },
+  intro: { kicker: "Coin Heaven", title: (y: number) => `Tu ${y}, en dinero`, lead: "Tu año en dinero", sub: "Un repaso del año, calculado en este Mac con tus propios movimientos." },
   kept: {
     kicker: "Lo principal",
     title: "Te sobraron",
@@ -64,6 +64,12 @@ export const wrapped: Dict["wrapped"] = {
     title: (n: number) => (n === 1 ? "Una meta cumplida" : `${n} metas cumplidas`),
   },
   summary: {
+    income: "Entró",
+    spent: "Salió",
+    where: "Dónde fue",
+    byMonth: "Gasto por mes",
+    ringLabel: "de lo que entró, ahorrado",
+    footer: "Hecho en este Mac con Coin Heaven",
     kicker: "Tu año en una tarjeta",
     save: "Guardar como imagen",
     saved: "Guardada.",
