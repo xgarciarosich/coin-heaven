@@ -15,7 +15,6 @@ import {
 import { Panel, PanelBody, PanelHead } from "@/components/ui/panel";
 import { fmtAxis, fmtBps, fmtMajor, fmtMoney, minorToMajor } from "@/lib/money";
 import type { CashflowSummary, Category, Matrix, PeriodTotals, PlSummary } from "@/lib/types";
-import { CashFlowSankey } from "./CashFlowSankey";
 import { InsightFeed } from "./InsightFeed";
 import { CategoryBadge } from "@/lib/categoryIcons";
 import { CategoryMatrix } from "./CategoryMatrix";
@@ -111,15 +110,6 @@ export function CashFlowAnalytics({
           tone={summary && summary.netMinor < 0 ? "negative" : "positive"}
         />
       </div>
-
-      {pl && (
-        <Panel>
-          <PanelHead label={t.ledger.analytics.flowTitle} />
-          <PanelBody>
-            <CashFlowSankey pl={pl} />
-          </PanelBody>
-        </Panel>
-      )}
 
       <CategoryMatrix matrix={matrix} />
 

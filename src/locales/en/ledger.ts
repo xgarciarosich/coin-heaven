@@ -265,12 +265,6 @@ export const ledger = {
   },
 
   analytics: {
-    flowTitle: "Where the money came from and went",
-    sankeyLabel: "Income flowing into the period's cash flow and out to each spending category",
-    cashFlow: "Cash flow",
-    saved: "Saved",
-    shortfall: "Shortfall",
-    other: "Other",
     totalSpent: "Total spent",
     categoriesCount: (n: number) => `Categories · ${n}`,
     value: "Amount",
