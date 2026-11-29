@@ -19,7 +19,7 @@ export const ledger: Dict["ledger"] = {
     plan: "Plan mensual",
     categories: "Categorías y reglas",
   },
-  views: { happened: "Qué pasó", budget: "Frente al presupuesto", recurring: "Recurrentes" },
+  views: { happened: "Qué pasó", budget: "Frente al presupuesto", recurring: "Recurrentes", compare: "Comparar" },
   recurring: {
     since: (d: string) => `desde ${d}`,
     priceChangeHint: (from: string, d: string) => `Costaba ${from} hasta el ${d}`,
@@ -265,6 +265,31 @@ export const ledger: Dict["ledger"] = {
     balance: "Balance",
     footnote: (m) =>
       `Las medias se calculan sobre los ${m} mes${m === 1 ? "" : "es"} con datos, no sobre doce: si importaste medio año, no queremos que parezca que gastas la mitad. Las cifras van netas de devoluciones y sin traspasos entre tus cuentas.`,
+  },
+
+  compare: {
+    month: "Mes",
+    year: "Año",
+    ytd: "Año hasta hoy",
+    against: "frente a",
+    prevMonth: "Mes anterior",
+    lastYear: "Año anterior",
+    income: "Ha entrado",
+    spending: "Ha salido",
+    kept: "Te ha sobrado",
+    rate: "Tasa de ahorro",
+    was: (v: string) => `antes ${v}`,
+    points: (p: string) => `${p} pts`,
+    categories: "Por categoría, primero lo que más cambia",
+    category: "Categoría",
+    change: "Cambio",
+    nothing: "No hay nada apuntado en ninguno de los dos periodos.",
+    ytdNote: (d: string) => `Los dos años hasta el ${d}.`,
+    noBefore: "nueva",
+    gone: "nada ahora",
+    sentence: (more: boolean, amount: string, a: string, b: string) =>
+      more ? `En ${a} gastaste ${amount} más que en ${b}.` : `En ${a} gastaste ${amount} menos que en ${b}.`,
+    same: (a: string, b: string) => `En ${a} gastaste más o menos lo mismo que en ${b}.`,
   },
 
   analytics: {

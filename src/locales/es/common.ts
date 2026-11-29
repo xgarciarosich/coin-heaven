@@ -18,8 +18,8 @@ export const common: Dict["common"] = {
   transactions: (n) => `${n} movimiento${n === 1 ? "" : "s"}`,
   months: ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"],
   monthsLong: [
-    "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
-    "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre",
+    "enero", "febrero", "marzo", "abril", "mayo", "junio",
+    "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre",
   ],
   categoryKind: { income: "ingreso", expense: "gasto", neutral: "neutro" },
   uncategorised: "Sin categoría",

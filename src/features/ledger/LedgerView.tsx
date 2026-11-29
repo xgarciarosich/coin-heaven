@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { CompareView } from "./CompareView";
 import { Banner, PageHead, Segmented, SelectField } from "@/components/ui/controls";
 import { api } from "@/lib/ipc";
 import type {
@@ -23,7 +24,7 @@ import { TransactionManager } from "./TransactionManager";
 
 const msg = (e: unknown) => (e instanceof Error ? e.message : String(e));
 type SubTab = "overview" | "plan" | "transactions" | "import";
-type OverviewView = "happened" | "budget" | "recurring";
+type OverviewView = "happened" | "budget" | "recurring" | "compare";
 const VIEW_KEY = "coinheaven.overview.view";
 
 /**
@@ -50,7 +51,7 @@ export function LedgerView({
   const [view, setViewState] = useState<OverviewView>(() => {
     try {
       const v = localStorage.getItem(VIEW_KEY);
-      return v === "budget" || v === "recurring" ? v : "happened";
+      return v === "budget" || v === "recurring" || v === "compare" ? v : "happened";
     } catch {
       return "happened";
     }
@@ -175,7 +176,7 @@ export function LedgerView({
           <div className="flex flex-wrap items-center justify-between gap-3">
             {/* Recurring payments are read over the whole history, so there
                 is no year to pick. */}
-            {view !== "recurring" ? (
+            {view !== "recurring" && view !== "compare" ? (
               <label className="flex items-center gap-2">
                 <span className="eyebrow">{t.ledger.year}</span>
                 <SelectField className="w-28" value={year} onChange={(e) => setYear(Number(e.currentTarget.value))}>
@@ -189,12 +190,13 @@ export function LedgerView({
             ) : (
               <span />
             )}
-            <div className="w-[26rem] max-w-full">
+            <div className="w-[34rem] max-w-full">
               <Segmented
                 options={[
                   ["happened", t.ledger.views.happened],
                   ["budget", t.ledger.views.budget],
                   ["recurring", t.ledger.views.recurring],
+                  ["compare", t.ledger.views.compare],
                 ]}
                 value={view}
                 onChange={setView}
@@ -207,6 +209,8 @@ export function LedgerView({
           <ImportView embedded onImported={refreshAll} />
         ) : sub === "plan" ? (
           <MonthlyPlan />
+        ) : sub === "overview" && view === "compare" ? (
+          <CompareView years={years} categories={categories} />
         ) : sub === "overview" && view === "recurring" ? (
           <RecurringView />
         ) : sub === "overview" && view === "budget" ? (

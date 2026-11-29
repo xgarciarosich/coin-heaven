@@ -17,7 +17,7 @@ export const ledger = {
     plan: "Monthly plan",
     categories: "Categories & rules",
   },
-  views: { happened: "What happened", budget: "Against budget", recurring: "Recurring" },
+  views: { happened: "What happened", budget: "Against budget", recurring: "Recurring", compare: "Compare" },
   recurring: {
     since: (d: string) => `since ${d}`,
     priceChangeHint: (from: string, d: string) => `Was ${from} until ${d}`,
@@ -262,6 +262,31 @@ export const ledger = {
     balance: "Balance",
     footnote: (m: number) =>
       `Averages divide by the ${m} month${s(m)} that have data, not by twelve — a year half imported would otherwise read as half as expensive. Figures are net of refunds, and internal transfers are excluded.`,
+  },
+
+  compare: {
+    month: "Month",
+    year: "Year",
+    ytd: "Year to date",
+    against: "against",
+    prevMonth: "Month before",
+    lastYear: "Year earlier",
+    income: "Money in",
+    spending: "Money out",
+    kept: "Kept",
+    rate: "Savings rate",
+    was: (v: string) => `was ${v}`,
+    points: (p: string) => `${p} pts`,
+    categories: "By category, biggest change first",
+    category: "Category",
+    change: "Change",
+    nothing: "Nothing booked in either period.",
+    ytdNote: (d: string) => `Both years up to ${d}.`,
+    noBefore: "new",
+    gone: "none now",
+    sentence: (more: boolean, amount: string, a: string, b: string) =>
+      more ? `You spent ${amount} more in ${a} than in ${b}.` : `You spent ${amount} less in ${a} than in ${b}.`,
+    same: (a: string, b: string) => `You spent about the same in ${a} as in ${b}.`,
   },
 
   analytics: {

@@ -101,6 +101,13 @@ let aiSettings: Record<string, unknown> & { exaKeySet: boolean } = {
   enabled: true, requirePreview: false, allowRawDescriptions: false,
   searchUrl: "http://localhost:8888", searchEngine: "duckduckgo", exaKeySet: false,
 };
+/** A steady factor near 1 per period start, so different periods differ. */
+const mockVary = (from?: string) => {
+  if (!from) return 1;
+  const n = [...from].reduce((a, ch) => a + ch.charCodeAt(0) * 7, 0);
+  return 0.85 + (n % 30) / 100;
+};
+
 const savedSnapshots = new Map<number, { id: number; takenOn: string; lines: MockLine[] } & Record<string, unknown>>();
 const deletedSnapshots = new Set<number>();
 
@@ -469,15 +476,19 @@ export const mockResponses: Record<string, (args?: never) => unknown> = {
       startsOn: "2026-05-01", endsOn: "2026-05-08", budgetMinor: 150000, isClosed: false,
       txnCount: 14, netMinor: -128400 },
   ],
-  pl_summary: () => ({
-    lines: [
+  // Varies a little with the period, so a comparison has something to show.
+  pl_summary: (args?: { from?: string }) => {
+    const k = mockVary(args?.from);
+    const lines = [
       { categoryId: 4, categoryName: "Housing", kind: "expense", color: "#f97316", netMinor: -90000, txnCount: 2 },
-      { categoryId: 5, categoryName: "Food & groceries", kind: "expense", color: "#eab308", netMinor: -41230, txnCount: 38 },
-      { categoryId: 7, categoryName: "Leisure & travel", kind: "expense", color: "#a855f7", netMinor: -22800, txnCount: 9 },
+      { categoryId: 5, categoryName: "Food & groceries", kind: "expense", color: "#eab308", netMinor: Math.round(-41230 * k), txnCount: 38 },
+      { categoryId: 7, categoryName: "Leisure & travel", kind: "expense", color: "#a855f7", netMinor: Math.round(-22800 * (2 - k)), txnCount: 9 },
       { categoryId: 1, categoryName: "Salary", kind: "income", color: "#22c55e", netMinor: 240000, txnCount: 1 },
-    ],
-    incomeMinor: 240000, expenseMinor: -154030, netMinor: 85970, uncategorisedCount: 6,
-  }),
+    ];
+    const income = 240000;
+    const expense = lines.filter((l) => l.netMinor < 0).reduce((x, l) => x + l.netMinor, 0);
+    return { lines, incomeMinor: income, expenseMinor: expense, netMinor: income + expense, uncategorisedCount: 6 };
+  },
   txn_delete: () => 1,
   txn_list: ((args?: { filter?: { importBatchId?: number | null } }) => {
     const want = args?.filter?.importBatchId ?? null;
@@ -693,13 +704,16 @@ export const mockResponses: Record<string, (args?: never) => unknown> = {
       setProjectId: null, setNeutralTransfer: true, isEnabled: true },
   ],
   txn_years: () => [2026, 2025],
-  cashflow_summary: () => {
+  cashflow_summary: (args?: { from?: string }) => {
     const m = matrix2026();
+    const k = mockVary(args?.from);
+    const expense = Math.round(m.expenseTotal * k);
+    const net = m.incomeTotal + expense;
     return {
       incomeMinor: m.incomeTotal,
-      expenseMinor: m.expenseTotal,
-      netMinor: m.netTotal,
-      savingsRateBps: Math.round((m.netTotal / m.incomeTotal) * 10000),
+      expenseMinor: expense,
+      netMinor: net,
+      savingsRateBps: Math.round((net / m.incomeTotal) * 10000),
       transactionCount: 412,
     };
   },
