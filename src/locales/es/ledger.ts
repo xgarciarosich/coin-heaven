@@ -98,6 +98,7 @@ export const ledger: Dict["ledger"] = {
     insights: (n: number) => `${n} nota${n === 1 ? "" : "s"} que merece${n === 1 ? "" : "n"} un vistazo`,
   },
   manager: {
+    focusing: (cat: string, period: string, n: number) => `Mostrando ${cat} en ${period}: ${n} movimiento${n === 1 ? "" : "s"}.`,
     tabDone: "Movimientos",
     tabUpcoming: "Próximos",
     scheduled: "Previsto",
@@ -268,6 +269,7 @@ export const ledger: Dict["ledger"] = {
   },
 
   compare: {
+    open: (p: string) => `Ver estos movimientos en ${p}`,
     month: "Mes",
     year: "Año",
     ytd: "Año hasta hoy",

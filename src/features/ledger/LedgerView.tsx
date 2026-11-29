@@ -20,7 +20,7 @@ import { BudgetsView } from "./BudgetsView";
 import { MonthlyPlan } from "./MonthlyPlan";
 import { RecurringView } from "./RecurringView";
 import { CashFlowAnalytics } from "./CashFlowAnalytics";
-import { TransactionManager } from "./TransactionManager";
+import { TransactionManager, type TxnFocus } from "./TransactionManager";
 
 const msg = (e: unknown) => (e instanceof Error ? e.message : String(e));
 type SubTab = "overview" | "plan" | "transactions" | "import";
@@ -45,7 +45,14 @@ export function LedgerView({
   const t = useT();
   const showImport = modules?.import ?? true;
   const showLedger = modules?.ledger ?? true;
-  const [sub, setSub] = useState<SubTab>(showLedger ? "overview" : "import");
+  const [sub, setSubState] = useState<SubTab>(showLedger ? "overview" : "import");
+  // Set when another view sends the person to particular transactions;
+  // dropped as soon as they move elsewhere.
+  const [focus, setFocus] = useState<TxnFocus | null>(null);
+  const setSub = (s: SubTab) => {
+    setFocus(null);
+    setSubState(s);
+  };
   // Both views of the overview are an analysis of a year or a month; which
   // one someone wants is theirs to remember.
   const [view, setViewState] = useState<OverviewView>(() => {
@@ -210,7 +217,14 @@ export function LedgerView({
         ) : sub === "plan" ? (
           <MonthlyPlan />
         ) : sub === "overview" && view === "compare" ? (
-          <CompareView years={years} categories={categories} />
+          <CompareView
+            years={years}
+            categories={categories}
+            onOpen={(f) => {
+              setSubState("transactions");
+              setFocus(f);
+            }}
+          />
         ) : sub === "overview" && view === "recurring" ? (
           <RecurringView />
         ) : sub === "overview" && view === "budget" ? (
@@ -240,6 +254,8 @@ export function LedgerView({
               setSub("overview");
             }}
             onOpenWealth={onOpenWealth}
+            focus={focus}
+            onClearFocus={() => setFocus(null)}
           />
         )}
       </div>

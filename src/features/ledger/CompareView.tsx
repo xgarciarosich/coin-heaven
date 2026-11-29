@@ -9,6 +9,7 @@ import { useT } from "@/lib/i18n";
 import { fmtBps, fmtDecimal, fmtMoney } from "@/lib/money";
 import type { CashflowSummary, Category, PlSummary } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import type { TxnFocus } from "./TransactionManager";
 
 type Mode = "month" | "year" | "ytd";
 interface Period {
@@ -36,7 +37,16 @@ const shift = (ym: string, months: number) => {
  * comes from the same totals the rest of Cash flow reads, so the two halves
  * here always agree with the overview.
  */
-export function CompareView({ years, categories }: { years: number[]; categories: Category[] }) {
+export function CompareView({
+  years,
+  categories,
+  onOpen,
+}: {
+  years: number[];
+  categories: Category[];
+  /** Show the transactions behind one category in one of the two periods. */
+  onOpen: (focus: TxnFocus) => void;
+}) {
   const t = useT();
   const c = t.ledger.compare;
   const now = new Date();
@@ -219,8 +229,12 @@ export function CompareView({ years, categories }: { years: number[]; categories
                           <span className="truncate text-ink">{r.name}</span>
                         </span>
                       </td>
-                      <td className="tnum px-3 py-2 text-right text-ink">{fmtMoney(r.a)}</td>
-                      <td className="tnum px-3 py-2 text-right text-ink-3">{fmtMoney(r.b)}</td>
+                      <td className="px-3 py-2 text-right">
+                        <AmountLink id={r.id} p={a} value={r.a} strong onOpen={onOpen} />
+                      </td>
+                      <td className="px-3 py-2 text-right">
+                        <AmountLink id={r.id} p={b} value={r.b} onOpen={onOpen} />
+                      </td>
                       <td className="px-3 py-2">
                         {/* Better is green and to the right: more coming in, or less going out. */}
                         <div className="relative h-2.5">
@@ -332,6 +346,35 @@ function QuickButton({ active, onClick, children }: { active: boolean; onClick: 
       )}
     >
       {children}
+    </button>
+  );
+}
+
+/** An amount that opens the transactions behind it. Lines without a category have no filter to open. */
+function AmountLink({
+  id,
+  p,
+  value,
+  strong,
+  onOpen,
+}: {
+  id: number | null;
+  p: Period;
+  value: number;
+  strong?: boolean;
+  onOpen: (f: TxnFocus) => void;
+}) {
+  const t = useT();
+  const cls = cn("tnum", strong ? "text-ink" : "text-ink-3");
+  if (id === null || value === 0) return <span className={cls}>{fmtMoney(value)}</span>;
+  return (
+    <button
+      type="button"
+      title={t.ledger.compare.open(p.label)}
+      onClick={() => onOpen({ categoryId: id, from: p.from, to: p.to, label: p.label })}
+      className={cn(cls, "rounded px-1 underline decoration-rule decoration-dotted underline-offset-4 hover:text-brass hover:decoration-brass")}
+    >
+      {fmtMoney(value)}
     </button>
   );
 }

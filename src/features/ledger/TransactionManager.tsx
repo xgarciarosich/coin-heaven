@@ -57,6 +57,14 @@ const wash = (c: string, pct = 14) => `color-mix(in srgb, ${c} ${pct}%, transpar
  * panel when clicked. Everything that changes many lines at once lives in a
  * bar that only appears once something is selected.
  */
+export interface TxnFocus {
+  categoryId: number;
+  from: string;
+  to: string;
+  /** How the period reads in a sentence: "October 2026". */
+  label: string;
+}
+
 export function TransactionManager({
   year,
   years,
@@ -69,7 +77,12 @@ export function TransactionManager({
   onImport,
   onOverview,
   onOpenWealth,
+  focus,
+  onClearFocus,
 }: {
+  /** Opened from elsewhere to show one category over a stretch of dates. */
+  focus?: TxnFocus | null | undefined;
+  onClearFocus?: (() => void) | undefined;
   year: number;
   years: number[];
   onYear: (y: number) => void;
@@ -88,7 +101,11 @@ export function TransactionManager({
   const [error, setError] = useState<string | null>(null);
 
   const [search, setSearch] = useState("");
-  const [categoryId, setCategoryId] = useState<number | null>(null);
+  const [categoryId, setCategoryId] = useState<number | null>(focus?.categoryId ?? null);
+  // A new focus replaces whatever category was picked before.
+  useEffect(() => {
+    if (focus) setCategoryId(focus.categoryId);
+  }, [focus]);
   const [projectId, setProjectId] = useState<number | null>(null);
   const [accountId, setAccountId] = useState<number | null>(null);
   const [batchId, setBatchId] = useState<number | null>(null);
@@ -129,8 +146,8 @@ export function TransactionManager({
     api
       .txnList({
         // One import is read whole, whatever years its lines fall in.
-        from: batchId === null ? `${year}-01-01` : null,
-        to: batchId === null ? `${year}-12-31` : null,
+        from: batchId !== null ? null : (focus?.from ?? `${year}-01-01`),
+        to: batchId !== null ? null : (focus?.to ?? `${year}-12-31`),
         importBatchId: batchId,
         accountId,
         projectId,
@@ -146,7 +163,7 @@ export function TransactionManager({
       .tagList()
       .then(setTags)
       .catch((e: unknown) => setError(msg(e)));
-  }, [year, batchId, accountId, projectId, categoryId, search, onlyReview, tagId]);
+  }, [year, batchId, accountId, projectId, categoryId, search, onlyReview, tagId, focus]);
 
   useEffect(() => {
     const id = setTimeout(load, 150);
@@ -310,6 +327,22 @@ export function TransactionManager({
       )}
       {showEvents && (
         <EventsPanel categories={categories} events={events} onChanged={refresh} onError={setError} onClose={() => setShowEvents(false)} />
+      )}
+
+      {focus && batchId === null && (
+        <Banner>
+          {m.focusing(categories.find((c) => c.id === focus.categoryId)?.name ?? "—", focus.label, ledger?.total ?? 0)}
+          <Button
+            variant="ghost"
+            className="ml-3 align-middle"
+            onClick={() => {
+              setCategoryId(null);
+              onClearFocus?.();
+            }}
+          >
+            {t.ledger.showAll}
+          </Button>
+        </Banner>
       )}
 
       {batchId !== null && (

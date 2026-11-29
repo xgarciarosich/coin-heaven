@@ -96,6 +96,7 @@ export const ledger = {
     insights: (n: number) => `${n} note${n === 1 ? "" : "s"} worth a look`,
   },
   manager: {
+    focusing: (cat: string, period: string, n: number) => `Showing ${cat} in ${period}: ${n} transaction${n === 1 ? "" : "s"}.`,
     tabDone: "Transactions",
     tabUpcoming: "Upcoming",
     scheduled: "Scheduled",
@@ -265,6 +266,7 @@ export const ledger = {
   },
 
   compare: {
+    open: (p: string) => `See these transactions in ${p}`,
     month: "Month",
     year: "Year",
     ytd: "Year to date",
