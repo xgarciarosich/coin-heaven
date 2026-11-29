@@ -1,4 +1,5 @@
 import {
+  CircleDashed,
   Baby,
   Banknote,
   BookOpen,
@@ -110,7 +111,8 @@ export function CategoryBadge({
   size?: "sm" | "md";
   className?: string | undefined;
 }) {
-  const Icon = iconFor(name, icon);
+  // No category at all reads as an empty slot, not as "Other".
+  const Icon = name == null && !icon ? CircleDashed : iconFor(name, icon);
   const tint = color ?? "var(--ink-3)";
   return (
     <span

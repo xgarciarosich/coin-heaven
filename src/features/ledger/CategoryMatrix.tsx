@@ -1,4 +1,6 @@
 import { useMemo, useState } from "react";
+import { CategoryBadge } from "@/lib/categoryIcons";
+import { SkeletonRows } from "@/components/ui/skeleton";
 import { Panel, PanelHead } from "@/components/ui/panel";
 import { fmtBps, fmtMoney } from "@/lib/money";
 import type { Matrix, MatrixRow } from "@/lib/types";
@@ -18,7 +20,7 @@ type Mode = "all" | "expense" | "income";
  * share of everything is it, and what does it run at per month — so they are
  * columns rather than something to work out by hand.
  */
-export function CategoryMatrix({ matrix }: { matrix: Matrix | null }) {
+export function CategoryMatrix({ matrix, icons }: { matrix: Matrix | null; icons: Map<number, string | null> }) {
   const t = useT();
   const [mode, setMode] = useState<Mode>("all");
 
@@ -44,7 +46,15 @@ export function CategoryMatrix({ matrix }: { matrix: Matrix | null }) {
 
   const months = matrix?.activePeriods ?? 0;
 
-  if (!matrix || matrix.rows.length === 0) {
+  if (!matrix) {
+    return (
+      <Panel>
+        <PanelHead label={t.ledger.matrix.title} />
+        <SkeletonRows rows={5} />
+      </Panel>
+    );
+  }
+  if (matrix.rows.length === 0) {
     return (
       <Panel>
         <PanelHead label={t.ledger.matrix.title} />
@@ -106,6 +116,7 @@ export function CategoryMatrix({ matrix }: { matrix: Matrix | null }) {
           <tbody>
             {rows.map((r) => (
               <Line
+                icon={r.categoryId === null ? null : (icons.get(r.categoryId) ?? null)}
                 key={r.categoryId ?? "none"}
                 row={r}
                 peak={peak}
@@ -130,11 +141,13 @@ export function CategoryMatrix({ matrix }: { matrix: Matrix | null }) {
 
 function Line({
   row: r,
+  icon,
   peak,
   months,
   denominator,
 }: {
   row: MatrixRow;
+  icon: string | null;
   peak: number;
   months: number;
   denominator: number;
@@ -148,10 +161,8 @@ function Line({
   return (
     <tr className="group">
       <Td className="sticky left-0 z-10 bg-surface text-left group-hover:bg-surface-hi">
-        <span className="flex items-center gap-1.5">
-          {r.color && (
-            <span className="size-2 shrink-0 rounded-full" style={{ background: r.color }} />
-          )}
+        <span className="flex items-center gap-2">
+          <CategoryBadge name={r.categoryId === null ? null : r.categoryName} icon={icon} color={r.color} size="sm" className="!size-5" />
           <span className="truncate text-ink">
             {r.categoryId === null ? t.common.uncategorised : r.categoryName}
           </span>

@@ -17,6 +17,7 @@ const number = (min: number, max: number) => {
   let f = cache.get(key);
   if (!f) {
     f = new Intl.NumberFormat(region().locale, {
+      useGrouping: "always",
       minimumFractionDigits: min,
       maximumFractionDigits: max,
     });

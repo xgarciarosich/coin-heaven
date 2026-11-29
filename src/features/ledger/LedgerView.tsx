@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Panel, PanelBody, PanelHead } from "@/components/ui/panel";
 import { Banner, PageHead, Segmented, SelectField } from "@/components/ui/controls";
 import { api } from "@/lib/ipc";
 import type {
@@ -173,41 +172,35 @@ export function LedgerView({
         </div>
 
         {sub === "overview" && (
-          <Panel>
-            <PanelHead
-              label={t.ledger.year}
-              aside={
-                <div className="w-[26rem] max-w-full">
-                  <Segmented
-                    options={[
-                      ["happened", t.ledger.views.happened],
-                      ["budget", t.ledger.views.budget],
-                      ["recurring", t.ledger.views.recurring],
-                    ]}
-                    value={view}
-                    onChange={setView}
-                  />
-                </div>
-              }
-            />
+          <div className="flex flex-wrap items-center justify-between gap-3">
             {/* Recurring payments are read over the whole history, so there
                 is no year to pick. */}
-            {view !== "recurring" && (
-              <PanelBody className="grid gap-3 sm:w-40">
-                <SelectField
-                  label={t.ledger.year}
-                  value={year}
-                  onChange={(e) => setYear(Number(e.currentTarget.value))}
-                >
+            {view !== "recurring" ? (
+              <label className="flex items-center gap-2">
+                <span className="eyebrow">{t.ledger.year}</span>
+                <SelectField className="w-28" value={year} onChange={(e) => setYear(Number(e.currentTarget.value))}>
                   {(years.length > 0 ? years : [year]).map((y) => (
                     <option key={y} value={y}>
                       {y}
                     </option>
                   ))}
                 </SelectField>
-              </PanelBody>
+              </label>
+            ) : (
+              <span />
             )}
-          </Panel>
+            <div className="w-[26rem] max-w-full">
+              <Segmented
+                options={[
+                  ["happened", t.ledger.views.happened],
+                  ["budget", t.ledger.views.budget],
+                  ["recurring", t.ledger.views.recurring],
+                ]}
+                value={view}
+                onChange={setView}
+              />
+            </div>
+          </div>
         )}
 
         {sub === "import" ? (

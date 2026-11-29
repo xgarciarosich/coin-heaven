@@ -257,7 +257,7 @@ export const ledger: Dict["ledger"] = {
     modes: { all: "Todo", expense: "Gastos", income: "Ingresos" },
     category: "Categoría",
     total: "Total",
-    share: "% del total",
+    share: "Peso",
     avg: "Media al mes",
     budget: "Presupuesto",
     income: "Ingresos",

@@ -12,6 +12,7 @@ import { DataPanels } from "./DataPanels";
 /** "1.234,56 € · 31/12/2026": how this region writes a number and a date. */
 function sample(r: Region) {
   const n = new Intl.NumberFormat(r.locale, {
+    useGrouping: "always",
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(1234.56);

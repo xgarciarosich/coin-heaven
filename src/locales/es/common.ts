@@ -16,7 +16,7 @@ export const common: Dict["common"] = {
   txn: (n) => `${n} mov.`,
   lines: (n) => `${n} línea${n === 1 ? "" : "s"}`,
   transactions: (n) => `${n} movimiento${n === 1 ? "" : "s"}`,
-  months: ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"],
+  months: ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"],
   monthsLong: [
     "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
     "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre",

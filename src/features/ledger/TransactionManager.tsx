@@ -764,14 +764,14 @@ function TxnList({
         <span className="eyebrow w-28 text-right">{m.colAmount}</span>
         <span className="w-12" />
       </div>
-      <div className="space-y-3">
+      <div className="overflow-hidden rounded-[10px] border border-rule">
         {groups.map((g) => {
           const ids = g.rows.map((r) => r.id);
           const opened = isOpen(g.key);
           return (
-            <section key={g.key} className="overflow-hidden rounded-[10px] border border-rule [content-visibility:auto] [contain-intrinsic-size:auto_120px]">
+            <section key={g.key} className="border-t border-rule first:border-t-0 [content-visibility:auto] [contain-intrinsic-size:auto_120px]">
               <header
-                className={cn("flex items-center gap-3 bg-surface-hi px-3 py-2", collapsible && "cursor-pointer")}
+                className={cn("flex items-center gap-3 bg-surface-hi/70 px-3 py-1.5", collapsible && "cursor-pointer hover:bg-surface-hi")}
                 onClick={collapsible ? () => toggle(g.key) : undefined}
               >
                 <Tick state={stateOf(ids)} label={t.ledger.selectGroup(g.label, ids.length)} onChange={(on) => onSelectMany(ids, on)} />
@@ -779,9 +779,13 @@ function TxnList({
                   <ChevronDown className={cn("size-3.5 shrink-0 text-ink-3 transition-transform", !opened && "-rotate-90")} strokeWidth={1.75} />
                 )}
                 <span className="eyebrow flex-1 truncate">
-                  {g.label} <span className="tnum">· {ids.length}</span>
+                  {g.label}
+                  {ids.length > 1 && <span className="tnum"> · {ids.length}</span>}
                 </span>
-                <span className={cn("tnum pr-12 text-[12px]", g.net < 0 ? "text-ink-2" : "text-positive")}>{fmtMoneyExact(g.net)}</span>
+                {/* A day with one line would only repeat that line's amount. */}
+                {(ids.length > 1 || collapsible) && (
+                  <span className={cn("tnum pr-12 text-[12px]", g.net < 0 ? "text-ink-2" : "text-positive")}>{fmtMoneyExact(g.net)}</span>
+                )}
               </header>
               {opened && (
                 <div className="divide-y divide-rule/70 bg-surface">

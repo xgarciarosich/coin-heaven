@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Bar,
   CartesianGrid,
@@ -63,6 +64,7 @@ export function CashFlowAnalytics({
         .sort((a, b) => b.value - a.value),
     [pl, t, categories],
   );
+  const icons = useMemo(() => new Map(categories.map((c) => [c.id, c.icon])), [categories]);
   const spentTotal = spend.reduce((a, x) => a + x.value, 0);
 
   const yearlyData = useMemo(
@@ -92,26 +94,28 @@ export function CashFlowAnalytics({
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <Kpi
           label={t.ledger.analytics.moneyIn}
-          value={summary ? fmtMoney(summary.incomeMinor) : "—"}
+          value={summary ? fmtMoney(summary.incomeMinor) : null}
           tone="positive"
         />
         <Kpi
           label={t.ledger.analytics.moneyOut}
-          value={summary ? fmtMoney(summary.expenseMinor) : "—"}
+          value={summary ? fmtMoney(summary.expenseMinor) : null}
         />
         <Kpi
           label={t.ledger.analytics.kept}
-          value={summary ? fmtMoney(summary.netMinor) : "—"}
+          value={summary ? fmtMoney(summary.netMinor) : null}
           sub={
-            summary?.savingsRateBps != null
-              ? t.ledger.analytics.keptShare(fmtBps(summary.savingsRateBps, 0))
-              : t.ledger.analytics.noIncome
+            !summary
+              ? undefined
+              : summary.savingsRateBps != null
+                ? t.ledger.analytics.keptShare(fmtBps(summary.savingsRateBps, 0))
+                : t.ledger.analytics.noIncome
           }
           tone={summary && summary.netMinor < 0 ? "negative" : "positive"}
         />
       </div>
 
-      <CategoryMatrix matrix={matrix} />
+      <CategoryMatrix matrix={matrix} icons={icons} />
 
       <Panel>
         <PanelHead
@@ -154,7 +158,7 @@ export function CashFlowAnalytics({
         </PanelBody>
       </Panel>
 
-      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[3fr_2fr]">
+      <div className="grid grid-cols-1 gap-5 2xl:grid-cols-[3fr_2fr]">
         <Panel>
           <PanelHead label={t.ledger.analytics.whereItWent} />
           <PanelBody>
@@ -289,8 +293,8 @@ function Kpi({
   tone,
 }: {
   label: string;
-  value: string;
-  sub?: string;
+  value: string | null;
+  sub?: string | undefined;
   tone?: "positive" | "negative";
 }) {
   return (
@@ -303,7 +307,7 @@ function Kpi({
           tone === "negative" && "text-negative",
         )}
       >
-        {value}
+        {value ?? <Skeleton className="h-[22px] w-28" />}
       </p>
       {sub && <p className="mt-1.5 text-[11px] text-ink-3">{sub}</p>}
     </div>

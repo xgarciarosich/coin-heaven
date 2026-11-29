@@ -47,7 +47,8 @@ const fmtPrice = (micro: number) => {
   const eur = micro / 1e6;
   const digits = eur >= 1 ? 2 : eur >= 0.01 ? 4 : 6;
   const body = new Intl.NumberFormat(region().locale, {
-    minimumFractionDigits: digits,
+    useGrouping: "always",
+      minimumFractionDigits: digits,
     maximumFractionDigits: digits,
   }).format(eur);
   return region().symbolFirst ? `${sym()}${body}` : `${body} ${sym()}`;

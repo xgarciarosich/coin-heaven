@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowRight, ClipboardCheck, X } from "lucide-react";
+import { ArrowLeftRight, ArrowRight, ClipboardCheck, Landmark, Lightbulb, Shapes, X, type LucideIcon } from "lucide-react";
 import { api } from "@/lib/ipc";
 import { useT } from "@/lib/i18n";
 
@@ -58,11 +58,11 @@ export function MonthlyReview({
 
   if (hidden || !counts) return null;
   const items = [
-    counts.review > 0 && { key: "review", text: m.uncategorised(counts.review), go: onReview },
-    counts.matches > 0 && { key: "matches", text: m.matches(counts.matches), go: onMatches },
-    counts.netWorthDue && onNetWorth && { key: "nw", text: m.netWorth, go: onNetWorth },
-    counts.insights > 0 && { key: "insights", text: m.insights(counts.insights), go: onInsights },
-  ].filter((x): x is { key: string; text: string; go: () => void } => !!x);
+    counts.review > 0 && { key: "review", Icon: Shapes, text: m.uncategorised(counts.review), go: onReview },
+    counts.matches > 0 && { key: "matches", Icon: ArrowLeftRight, text: m.matches(counts.matches), go: onMatches },
+    counts.netWorthDue && onNetWorth && { key: "nw", Icon: Landmark, text: m.netWorth, go: onNetWorth },
+    counts.insights > 0 && { key: "insights", Icon: Lightbulb, text: m.insights(counts.insights), go: onInsights },
+  ].filter((x): x is { key: string; Icon: LucideIcon; text: string; go: () => void } => !!x);
   if (items.length === 0) return null;
 
   const month = t.common.monthsLong[new Date().getMonth()] ?? "";
@@ -97,7 +97,7 @@ export function MonthlyReview({
               onClick={i.go}
               className="group flex w-full items-center gap-2 rounded-md border border-rule px-3 py-2 text-left text-[12.5px] text-ink-2 transition-colors hover:border-brass/50 hover:text-ink"
             >
-              <span className="size-3.5 shrink-0 rounded border border-rule" aria-hidden />
+              <i.Icon className="size-3.5 shrink-0 text-ink-3 group-hover:text-brass" strokeWidth={1.75} aria-hidden />
               <span className="flex-1">{i.text}</span>
               <ArrowRight className="size-3 text-ink-3 transition-transform group-hover:translate-x-0.5" strokeWidth={1.75} />
             </button>

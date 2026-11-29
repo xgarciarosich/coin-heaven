@@ -171,7 +171,7 @@ export function WealthView() {
   return (
     <div className="min-w-0">
       <PageHead
-        title={latest ? fmtMoney(latest.netWorthMinor) : t.wealth.title}
+        title={t.wealth.title}
         {...(latest ? {} : { lede: t.wealth.lede })}
         actions={
           sub === "balance" && (
@@ -332,7 +332,7 @@ export function WealthView() {
                           ))}
                         </defs>
                         <CartesianGrid vertical={false} stroke="var(--rule)" />
-                        <XAxis dataKey="date" axisLine={false} tickLine={false} tickMargin={10} />
+                        <XAxis dataKey="date" axisLine={false} tickLine={false} tickMargin={10} tickFormatter={(ym: string) => monthYear(ym, t.common.months)} />
                         <YAxis
                           axisLine={false}
                           tickLine={false}
@@ -717,6 +717,7 @@ function Trend({
 
 /** The items of one class stacked on a shared scale, with dates and amounts. */
 function ClassChart({ items, dates }: { items: Track[]; dates: string[] }) {
+  const t = useT();
   const data = dates.map((d, i) => {
     const row: Record<string, number | string> = { date: d.slice(0, 7) };
     items.forEach((it, j) => {
@@ -729,7 +730,7 @@ function ClassChart({ items, dates }: { items: Track[]; dates: string[] }) {
       <ResponsiveContainer width="100%" height="100%">
         <AreaChart data={data} margin={{ top: 4, right: 0, bottom: 0, left: 4 }}>
           <CartesianGrid vertical={false} stroke="var(--rule)" />
-          <XAxis dataKey="date" axisLine={false} tickLine={false} tickMargin={8} />
+          <XAxis dataKey="date" axisLine={false} tickLine={false} tickMargin={8} tickFormatter={(ym: string) => monthYear(String(ym).slice(0, 7), t.common.months)} />
           <YAxis axisLine={false} tickLine={false} width={46} tickMargin={6} tickFormatter={fmtAxis} />
           <Tooltip contentStyle={TOOLTIP} formatter={(v) => fmtMajor(Number(v))} />
           {items.map((it, j) => (
@@ -1488,7 +1489,7 @@ function Headline({
             <p className={cn("tnum mt-1 text-[12.5px]", move >= 0 ? "text-positive" : "text-negative")}>
               {move >= 0 ? "+" : "−"}
               {fmtMoney(Math.abs(move))}
-              {pct !== null && ` (${move >= 0 ? "↑" : "↓"}${Math.abs(pct).toFixed(1)}%)`}{" "}
+              {pct !== null && ` (${move >= 0 ? "↑" : "↓"}${fmtDecimal(Math.abs(pct), 1)}%)`}{" "}
               <span className="text-ink-3">{w.versus(longDate(previous.takenOn, t.common.months))}</span>
             </p>
           )}
@@ -1529,7 +1530,7 @@ function Composition({ snapshot, classes }: { snapshot: Snapshot; classes: Asset
 
   const total = slices.reduce((a, x) => a + x.value, 0);
   if (total <= 0) return null;
-  const share = (v: number) => `${((v / total) * 100).toFixed(v / total < 0.1 ? 1 : 0)} %`;
+  const share = (v: number) => `${fmtDecimal((v / total) * 100, v / total < 0.1 ? 1 : 0)}%`;
 
   return (
     <Panel>
@@ -1977,4 +1978,11 @@ function RemoveClass({
       </PanelBody>
     </Panel>
   );
+}
+
+/** "2025-06" -> "Jun 2025", in the app's language. */
+function monthYear(ym: string, months: readonly string[]) {
+  const [y, m] = ym.split("-");
+  const name = months[Number(m) - 1];
+  return name && y ? `${name} ${y}` : ym;
 }
