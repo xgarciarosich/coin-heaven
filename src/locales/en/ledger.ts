@@ -29,7 +29,7 @@ export const ledger = {
     putBack: "Put back",
     lede: "Found in your transactions: the same merchant, paid on a steady rhythm for about the same amount. It is the quickest way to find the ones you forgot about.",
     summary: (monthly: string, yearly: string) =>
-      `About ${monthly} a month — ${yearly} a year — goes out in payments that come round on their own.`,
+      `About ${monthly} a month (${yearly} a year) goes out in payments that come round on their own.`,
     emptyTitle: "No recurring payments found yet",
     emptyBody: "Coin Heaven needs to see a payment at least three times, a month or so apart (or a yearly one twice). Import more history, or come back after the next statement.",
     name: "Payment",
@@ -236,7 +236,7 @@ export const ledger = {
     more: (n: number, from: string, to: string) => `and ${n} more, ${from} to ${to}`,
     byRule: (name: string) => `rule: ${name}`,
     byHistory: (n: number, share: string | null) =>
-      `you filed ${n === 1 ? "this once" : `${n} of these`} here${share ? ` — ${share} of the time` : ""}`,
+      `you filed ${n === 1 ? "this once" : `${n} of these`} here${share ? `, ${share} of the time` : ""}`,
     askAi: (n: number) => `Ask the assistant about the other ${n}`,
     aiHint: "For the merchants no rule matches and you have never filed. You see exactly what is sent first.",
     aiExplain: (provider: string, n: number) =>
@@ -262,7 +262,7 @@ export const ledger = {
     spending: "Spending",
     balance: "Balance",
     footnote: (m: number) =>
-      `Averages divide by the ${m} month${s(m)} that have data, not by twelve — a year half imported would otherwise read as half as expensive. Figures are net of refunds, and internal transfers are excluded.`,
+      `Averages divide by the ${m} month${s(m)} that have data, not by twelve, so a half-imported year doesn't look half as expensive. Figures are net of refunds, and internal transfers are excluded.`,
   },
 
   compare: {
@@ -319,9 +319,9 @@ export const ledger = {
     newBudget: "New budget",
     seededNone: (y: number) => `There is nothing in ${y} to copy from.`,
     seeded: (n: number, y: number) =>
-      `${n} categor${n === 1 ? "y" : "ies"} from ${y} copied in as a starting point — edit them from here.`,
+      `${n} categor${n === 1 ? "y" : "ies"} from ${y} copied in as a starting point. Edit them from here.`,
     empty: (y: number) => `No budget for ${y}`,
-    emptyBody: "Set a figure per category — for the year or for each month, whichever way you think about money — and this page tells you whether it is going to plan. The quickest start is to copy what last year actually cost.",
+    emptyBody: "Set a figure per category, for the year or for each month, and this page tells you whether it is going to plan. The quickest start is to copy what last year actually cost.",
     viewYear: "The year",
     viewMonth: "Month by month",
     togetherNote: "One plan, two ways to look at it. A figure for the year spreads evenly over its months; give a month its own figure and the other months share what is left. Budget only by month and the year is what your months add up to.",
@@ -349,7 +349,7 @@ export const ledger = {
     oneMonth: (m: string) => `Only ${m}`,
     hintYear: (v: string) => `About ${v} a month.`,
     hintMonth: (v: string) => `${v} over the year.`,
-    clash: "This one already has a budget — saving replaces it.",
+    clash: "This one already has a budget. Saving replaces it.",
     save: "Save budget",
     fromYear: (v: string) => `its share of the year's ${v}`,
     ownMonth: "its own figure",

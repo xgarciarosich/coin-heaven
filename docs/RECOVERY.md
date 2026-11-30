@@ -46,8 +46,8 @@ data, including us. There is no reset.
 
 ## Moving to a new computer
 
-You are in no hurry here. The old computer still works, so you can do this
-calmly.
+The full guide, including copying the data folder directly, is
+[MOVING-COMPUTERS.md](MOVING-COMPUTERS.md). The short version, from a backup:
 
 1. **On the old computer**, open Coin Heaven and press **Back up now** (Settings
    → General → Backups). Wait for "Backup written".

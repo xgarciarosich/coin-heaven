@@ -38,7 +38,7 @@ export const deals = {
   name: "Name",
   status: "Status",
   notes: "Notes",
-  notesHint: "The address, the agent, what you liked or did not — anything to remember.",
+  notesHint: "The address, the agent, what you liked or didn't, anything worth remembering.",
   unit: { year: "year", month: "month", years: "years" },
 
   sections: {
@@ -56,7 +56,7 @@ export const deals = {
     otherClosingHint: "As a share of the price.",
     renovation: "Renovation",
     otherUpfront: "Other one-off costs",
-    otherUpfrontHint: "Furniture, a survey — anything paid before renting.",
+    otherUpfrontHint: "Furniture, a survey, anything paid before renting.",
     rent: "Monthly rent",
     vacancy: "Empty time",
     vacancyHint: "Share of the year with nobody paying.",

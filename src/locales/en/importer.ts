@@ -2,7 +2,7 @@ const s = (n: number) => (n === 1 ? "" : "s");
 
 export const importer = {
   title: "Import",
-  lede: "Pick a statement and Coin Heaven works out its layout — columns, date format, separators, encoding — by reading the file. Nothing is sent anywhere to do it.",
+  lede: "Pick a statement and Coin Heaven works out its layout (columns, date format, separators, encoding) by reading the file. Nothing is sent anywhere to do it.",
   chooseFile: "Choose file",
   fileFilter: "Bank export",
   reading: "Reading the file…",
@@ -15,10 +15,10 @@ export const importer = {
     (bad > 0 ? ` · ${bad} unreadable` : "") +
     ".",
   noAccounts: "No accounts yet",
-  noAccountsBody: "Transactions belong to an account. Create one to import into — the name is just for you, and the currency decides how amounts are read.",
+  noAccountsBody: "Transactions belong to an account. Create one to import into. The name is just for you, and the currency decides how amounts are read.",
   couldNotRead: "Could not read that file",
   chooseStatement: "Choose a statement",
-  chooseBody: "CSV, Excel or tab-separated text — or a PDF statement, when that is all your bank gives you. Coin Heaven reads the layout itself; you only step in if it gets something wrong. A PDF is the least reliable of these: check its preview with care, and prefer CSV or Excel when you can get them.",
+  chooseBody: "CSV, Excel or tab-separated text, or a PDF statement if that is all your bank gives you. Coin Heaven reads the layout itself; you only step in if it gets something wrong. A PDF is the least reliable of these: check its preview with care, and prefer CSV or Excel when you can get them.",
   checkFirst: "Check this before importing",
   detected: "Format detected",
   confidence: (n: number) => `confidence ${n}%`,

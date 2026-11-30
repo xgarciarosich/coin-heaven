@@ -8,10 +8,10 @@ export const portfolio = {
     body: (n: number, holdings: number) =>
       `${n} buy${n === 1 ? "" : "s"} across ${holdings} holding${holdings === 1 ? "" : "s"} ${n === 1 ? "is" : "are"} known only by the amount paid, so Coin Heaven cannot tell how many units that bought, and the value and return are off. It can look up the closing price on each of those days.`,
     item: (name: string, n: number, from: string) =>
-      `${name} — ${n} buy${n === 1 ? "" : "s"} since ${from}`,
+      `${name} · ${n} buy${n === 1 ? "" : "s"} since ${from}`,
     asks: (source: string) =>
-      `This asks ${source} for daily closing prices. Only the ticker and the dates are sent — never an amount, a unit count or a balance. Prices you typed yourself are never replaced.`,
-    noSymbol: "no ticker — it will be searched by name",
+      `This asks ${source} for daily closing prices. Only the ticker and the dates are sent, never an amount, a unit count or a balance. Prices you typed yourself are never replaced.`,
+    noSymbol: "no ticker, so it will be searched by name",
     go: "Look up the prices",
     busy: "Looking them up…",
     done: (n: number) => `${n} price${n === 1 ? "" : "s"} filled in. Units and values are recalculated.`,
@@ -35,19 +35,19 @@ export const portfolio = {
   returnNone: "Needs every holding priced and three months of history.",
   checkPrices: "Check current prices",
   pricedOn: (date: string) => `Prices as of ${date}.`,
-  noPricesYet: "No prices yet — check them, or type one under a holding.",
+  noPricesYet: "No prices yet. Check them, or type one under a holding.",
   evolution: "How it has grown",
-  evolutionNote: "The dashed line is what you have put in; the solid one is what it was worth. The gap is growth. Value moves on the dates a price was recorded — check prices now and then and the line fills in.",
+  evolutionNote: "The dashed line is what you have put in; the solid one is what it was worth. The gap is growth. Value moves on the dates a price was recorded, so check prices now and then and the line fills in.",
   estimated: (names: string) =>
     `${names}: units are worked out from what each buy cost and the price nearest its date (≈). Checking prices fetches the past prices that makes this accurate; adding “Units held” once, read off your broker or exchange, makes it exact.`,
   estimatedHint: "Worked out from amounts and prices, not read off a statement.",
   pricesSaved: (n: number) => `${n} price${s(n)} saved. Your net worth is up to date.`,
   newHolding: "New holding",
-  unpriced: (names: string) => `No price yet for ${names} — they are left out of the value.`,
+  unpriced: (names: string) => `No price yet for ${names}, so they are left out of the value.`,
   incomplete: (names: string) =>
     `${names}: there is no price and no unit count yet, so nothing can be valued. Check prices, or add “Units held” from your broker.`,
   empty: "No holdings yet",
-  emptyBody: "Add what you invest in — a fund, a share, bitcoin — then its buys, or a recurring buy that writes them for you. Prices can be typed or looked up by the assistant.",
+  emptyBody: "Add what you invest in (a fund, a share, bitcoin), then its buys, or a recurring buy that writes them for you. Prices can be typed or looked up by the assistant.",
   columns: ["Holding", "Units", "Price", "Value", "Put in", "Growth", "Return", ""],
   priceFrom: (date: string) => `on ${date}`,
   byAssistant: "looked up",
@@ -95,7 +95,7 @@ export const portfolio = {
   aiExplain: (provider: string, n: number) =>
     `Only what is shown below is sent to ${provider}: the names and symbols of ${n} holding${s(n)}, and dates. Nothing about how much you hold.`,
   aiReview: "Check before saving",
-  aiReviewNote: "Each price shows the page it came from. A warning means the model named a page its search did not return — open it before trusting the number.",
+  aiReviewNote: "Each price shows the page it came from. A warning means the model named a page its search did not return. Open it before trusting the number.",
   historyNote: "Past month-end prices, for the buys you recorded by what they cost. With them each buy is turned into the units it bought, and the chart shows what your holding was really worth along the way.",
   historyCount: (on: number, total: number) => `${on} of ${total} past prices`,
   historyDoubtful: (n: number) => `${n} to check`,

@@ -10,74 +10,32 @@ export interface Release {
 
 export const RELEASES: readonly Release[] = [
   {
-    version: "1.8.0",
-    en: [
-      "Your year: a full-screen look back at the year, card by card, with a one-page picture of it to save. Open it with “Your 2026” beside the year on the Cash flow overview.",
-      "Compare: any month against another, a year against another, or this year so far against the same stretch of last year. Each amount opens the transactions behind it.",
-      "Choosing a category now shows each one's icon and colour, with search and your recent choices first.",
-      "Many small fixes: amounts always grouped (€7.172, not €7172), placeholders while figures load, a tighter transaction list, clearer chart dates.",
-      "The cash flow Sankey is gone; the overview is back to the table and charts.",
-    ],
-    es: [
-      "Tu año: un repaso del año a pantalla completa, tarjeta a tarjeta, con una imagen de una página para guardar. Se abre con «Tu 2026», junto al año en el resumen de Cash flow.",
-      "Comparar: un mes frente a otro, un año frente a otro, o lo que va de año frente al mismo tramo del año pasado. Cada importe abre los movimientos que hay detrás.",
-      "Al elegir una categoría se ven su icono y su color, con búsqueda y tus elecciones recientes primero.",
-      "Muchos arreglos pequeños: importes siempre agrupados (€7.172, no €7172), marcadores mientras cargan las cifras, una lista de movimientos más compacta, fechas más claras en los gráficos.",
-      "Desaparece el diagrama Sankey; el resumen vuelve a la tabla y los gráficos.",
-    ],
-  },
-  {
-    version: "1.7.0",
-    en: [
-      "Goals in Net worth: a target, a date if you want one, and the accounts that hold the money. The same money cannot count for two goals.",
-      "An Opportunity can become a goal: “Save for this deposit”.",
-      "A monthly review in the transaction manager lists what is left to tidy, each with a link to where it is done.",
-      "This panel, after each update.",
-    ],
-    es: [
-      "Metas en Patrimonio: un objetivo, una fecha si quieres y las cuentas que guardan el dinero. El mismo dinero no cuenta para dos metas.",
-      "Una oportunidad puede convertirse en meta: «Ahorrar para esta entrada».",
-      "Un repaso mensual en el gestor de movimientos con lo que queda por ordenar, cada cosa con un enlace a donde se hace.",
-      "Este panel, después de cada actualización.",
-    ],
-  },
-  {
-    version: "1.6.0",
-    en: [
-      "“Worth a look” on the Cash flow overview: categories running high, subscriptions that went up, budgets heading over, your savings rate moving, cash sitting idle. Every number is worked out on your machine.",
-      "“Got it” hides a note until its numbers change.",
-      "Recurring payments show when their price went up or down.",
-    ],
-    es: [
-      "«Merece un vistazo» en el resumen de Flujo de caja: categorías disparadas, suscripciones que suben, presupuestos que se pasan, tu tasa de ahorro y liquidez parada. Todas las cifras se calculan en tu ordenador.",
-      "«Entendido» oculta una nota hasta que cambian sus cifras.",
-      "Los pagos recurrentes muestran cuándo subió o bajó su precio.",
-    ],
-  },
-  {
-    version: "1.5.0",
-    en: [
-      "Categories have icons, picked for you from their name and easy to change.",
-      "Net worth opens on the figure, how it moved, and bars of what you own and owe.",
-      "A flow chart of where the money came from and went, and a cleaner spending donut.",
-    ],
-    es: [
-      "Las categorías tienen iconos, elegidos por su nombre y fáciles de cambiar.",
-      "Patrimonio abre con la cifra, cómo ha cambiado y barras de lo que tienes y lo que debes.",
-      "Un gráfico de flujo de dónde vino el dinero y a dónde fue, y un anillo de gastos más claro.",
-    ],
-  },
-  {
     version: "1.4.0",
     en: [
-      "A new transaction manager: totals on top, one search box, grouped by day, details in a side panel.",
-      "Add transactions by hand, split one across categories, and tag what cuts across them.",
-      "“Upcoming” lists the recurring payments due in the next weeks.",
+      "Your year: a full-screen look back at the year, one card at a time, plus a one-page picture to save. Open it with “Your 2026” next to the year on the Cash flow overview.",
+      "Compare a month with another, a year with another, or this year so far with the same weeks last year. Click any amount to see the transactions behind it.",
+      "Goals in Net worth: a target, an optional date, and the accounts that hold the money. The same money can't count towards two goals, and an opportunity can become one (“Save for this deposit”).",
+      "The transaction manager is new: totals on top, one search box, rows grouped by day and details in a side panel. You can add transactions by hand, split one across categories and tag them.",
+      "Categories have icons and colours, and picking one has search, with your recent choices first.",
+      "“Worth a look” on the Cash flow overview points out categories running high, subscriptions that got dearer, budgets about to go over and cash sitting idle. “Got it” hides a note until its numbers change.",
+      "“Upcoming” lists the recurring payments due in the next few weeks, and each one shows when its price changed.",
+      "A monthly review in the transaction manager lists what's left to tidy up, with a link to where you do it.",
+      "Net worth opens on the total, how it moved, and bars for what you own and owe.",
+      "Smaller fixes: amounts always have thousands separators (€7.172, not €7172), placeholders show while figures load, the transaction list is tighter and chart dates are easier to read.",
+      "This panel, which appears once after each update.",
     ],
     es: [
-      "Un nuevo gestor de movimientos: totales arriba, una sola búsqueda, agrupado por día y detalles en un panel lateral.",
-      "Añade movimientos a mano, reparte uno entre categorías y etiqueta lo que las cruza.",
-      "«Próximos» lista los pagos recurrentes de las próximas semanas.",
+      "Tu año: un repaso del año a pantalla completa, tarjeta a tarjeta, y una imagen de una página para guardar. Se abre con «Tu 2026», junto al año en el resumen de Flujo de caja.",
+      "Compara un mes con otro, un año con otro, o lo que va de año con las mismas semanas del año pasado. Pulsa cualquier importe para ver los movimientos que hay detrás.",
+      "Metas en Patrimonio: un objetivo, una fecha si quieres y las cuentas que guardan el dinero. El mismo dinero no cuenta para dos metas, y una oportunidad puede convertirse en meta («Ahorrar para esta entrada»).",
+      "Nuevo gestor de movimientos: totales arriba, una sola búsqueda, filas agrupadas por día y detalles en un panel lateral. Puedes añadir movimientos a mano, repartir uno entre categorías y etiquetarlos.",
+      "Las categorías tienen icono y color, y al elegir una puedes buscar, con tus elecciones recientes primero.",
+      "«Merece un vistazo», en el resumen de Flujo de caja, avisa de categorías disparadas, suscripciones que suben, presupuestos a punto de pasarse y dinero parado. «Entendido» oculta una nota hasta que cambian sus cifras.",
+      "«Próximos» lista los pagos recurrentes de las próximas semanas, y cada uno muestra cuándo cambió su precio.",
+      "Un repaso mensual en el gestor de movimientos con lo que queda por ordenar y un enlace a donde se hace.",
+      "Patrimonio abre con el total, cómo ha cambiado y barras de lo que tienes y lo que debes.",
+      "Arreglos pequeños: importes siempre con separador de miles (€7.172, no €7172), marcadores mientras cargan las cifras, una lista de movimientos más compacta y fechas más claras en los gráficos.",
+      "Este panel, que aparece una vez después de cada actualización.",
     ],
   },
 ];

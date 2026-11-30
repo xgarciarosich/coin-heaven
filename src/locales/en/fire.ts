@@ -1,7 +1,7 @@
 const s = (n: number) => (n === 1 ? "" : "s");
 
 export const fire = {
-  notAdvice: "Not financial advice. This is arithmetic on the numbers and assumptions you enter — returns, inflation, tax and spending will differ — not a forecast, and not a recommendation to buy, sell or retire. Consider speaking to a qualified adviser before making decisions.",
+  notAdvice: "Not financial advice. This is arithmetic on the numbers and assumptions you enter. Returns, inflation, tax and spending will differ. It is not a forecast or a recommendation to buy, sell or retire. Consider speaking to a qualified adviser before making decisions.",
   ledeEmpty: "Say what you spend and what you put aside, and this works out when work becomes optional.",
   todaysMoney: "Everything here is in today's money.",
   saved: "Saved",
@@ -21,15 +21,15 @@ export const fire = {
   range: (lo: string, hi: string) =>
     `Between ${lo} and ${hi} years, depending on how markets go.`,
   nothingWithin: (h: number) =>
-    `Nothing within ${h} years on these numbers — put more aside, spend less, or both.`,
+    `Nothing within ${h} years on these numbers. Put more aside, spend less, or both.`,
 
   have: "What you have invested",
   need: "What you need",
-  rentCoversAll: "Rent already covers everything you spend — the amount needed is zero by arithmetic, not by luck.",
+  rentCoversAll: "Rent already covers everything you spend, so you need nothing more invested.",
   needNote: (spend: string, swr: string) =>
     `Enough to take out ${spend} a year, at ${swr} of the pot each year, so that it lasts.`,
   needNoteTax: (gross: string, tax: string, swr: string) =>
-    `Enough to take out ${gross} a year — ${tax} of it goes in tax — at ${swr} of the pot each year, so that it lasts.`,
+    `Enough to take out ${gross} a year (${tax} of it in tax), taking ${swr} of the pot each year, so that it lasts.`,
   milestoneLabel: (pct: number) => (pct >= 100 ? "There" : pct === 50 ? "Halfway" : `${pct}%`),
   milestoneAt: (y: string, age: number | null) =>
     age !== null ? `in ${y} yrs · age ${age}` : `in ${y} yrs`,
@@ -59,7 +59,7 @@ export const fire = {
   band: "Range",
   age: (a: string) => `Age ${a}`,
   year: (y: string) => `Year ${y}`,
-  pathNote: "The shaded band is the cautious-to-hopeful range. The dashed line stays flat because everything is in today's money — rising prices are already taken out.",
+  pathNote: "The shaded band is the cautious-to-hopeful range. The dashed line stays flat because everything is in today's money, with rising prices already taken out.",
   pathNotePension: "The dashed line falls as your pension gets closer: every year you wait is one year fewer your investments have to carry alone. The shaded band is the cautious-to-hopeful range.",
 
   levers: "What would bring it forward",
@@ -80,7 +80,7 @@ export const fire = {
   pensionHint: "In today's money. Your investments only carry the full bill until it starts.",
   pensionAge: "Pension starts at age",
   rentBody: (share: string, residual: string) =>
-    `Rent pays for ${share} of what you spend, leaving ${residual} a year for your investments to cover. That is why the value of the property itself is not counted above — its contribution is already here, and counting it twice would bring the date forward by years that do not exist.`,
+    `Rent pays for ${share} of what you spend, leaving ${residual} a year for your investments to cover. That is why the value of the property itself is not counted above. Its rent is already here, and counting it twice would bring the date forward by years that aren't real.`,
   totalWealth: (v: string) => `Everything you own, property included, comes to ${v}.`,
 
   tax: "Tax when you take money out",
@@ -102,7 +102,7 @@ export const fire = {
   bandExplain: (lo: string, hi: string, early: string, late: string) =>
     `Nobody knows what markets will do, so the chart shades a range around your guess: from ${lo} a year if they go badly to ${hi} if they go well. That is what turns one date into "between ${early} and ${late} years".`,
   goalAge: "I would like to stop at",
-  goalYes: (age: number) => `Yes — stopping at ${age} works.`,
+  goalYes: (age: number) => `Yes, stopping at ${age} works.`,
   goalSpare: (y: string) => `You get there ${y} years before that, on these numbers.`,
   goalJust: "With almost nothing to spare, on these numbers.",
   goalNo: (age: number) => `Not by ${age}, on these numbers.`,
@@ -114,7 +114,7 @@ export const fire = {
   goalLater: (age: number) => `Or stop at ${age} instead`,
   goalNone: "No realistic change in saving or spending reaches it. A later age is the lever.",
   brackets: "Tax rates on investment gains",
-  bracketsHint: "Pick a country to use its rates, then correct anything that differs for you or has changed since — what you type here is yours and is kept with your plan.",
+  bracketsHint: "Pick a country to use its rates, then correct anything that differs for you or has changed since. What you type here is kept with your plan.",
   taxCountry: "Whose tax rules",
   taxOwn: "My own rates",
   taxOption: (name: string, tax: string) => `${name} — ${tax}`,

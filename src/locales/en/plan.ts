@@ -1,6 +1,6 @@
 export const plan = {
   tab: "Monthly plan",
-  lede: "What comes in and what goes out in a month, in the order you think about it — and what is left.",
+  lede: "What comes in and what goes out in a month, in the order you think about it, and what is left.",
   forOne: "Just me",
   forTwo: "Two of us",
   forTwoShort: "for two",
@@ -35,8 +35,8 @@ export const plan = {
   spendPlaceholder: "e.g. Rent",
   amount: "Amount",
   drag: "Drag to reorder (or use the arrow keys)",
-  isIncome: "Income — click to make it spending",
-  isSpend: "Spending — click to make it income",
+  isIncome: "Income. Click to make it spending.",
+  isSpend: "Spending. Click to make it income.",
   remove: "Remove this box",
   runningHead: "Left after this",
   runningNote: "The figure on the right is what is left after each box, so the order you arrange them in is the order the month is spent.",

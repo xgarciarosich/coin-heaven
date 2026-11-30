@@ -14,15 +14,15 @@ Everything is stored in an encrypted file on your machine. There is no account,
 no sync server and no analytics. It works with the network switched off.
 
 > **Not financial advice.** The projections are arithmetic on the assumptions
-> you type in. They are a way to think, not a forecast.
+> you type in, so treat them as a way to think things through.
 
 ## Why I built it
 
 Most finance apps want a login, a bank connection and a subscription, and they
 keep your data. Spreadsheets keep your data private but fall apart after a year.
-Coin Heaven is the middle path: a real app with your numbers kept on your own
-computer, in plain files you can export whenever you like, and with the source
-open so you can see exactly what it does.
+Coin Heaven sits in between. It is a real app, your numbers stay on your own
+computer, you can export them to plain files whenever you like, and the source
+is open so you can check what it does.
 
 ## What you can do with it
 
@@ -85,8 +85,8 @@ first time you open one; the guide explains why and how to proceed safely.
 
 **Write down the twelve words shown when you first open the app.** They are the
 only way back into your data if you forget your passphrase, lose the key file,
-or move to a new computer. Nobody, including this project, can reset them. That
-is the price of nobody else being able to read your finances.
+or move to a new computer. Nobody, including this project, can reset them,
+which is also why nobody else can read your finances.
 
 ## What is protected, and what is not
 
@@ -121,7 +121,8 @@ very welcome.
 | | |
 |---|---|
 | [GETTING-STARTED.md](docs/GETTING-STARTED.md) | install and first steps, for everyone |
-| [RECOVERY.md](docs/RECOVERY.md) | moving to a new computer, and what to do if one is stolen |
+| [MOVING-COMPUTERS.md](docs/MOVING-COMPUTERS.md) | moving your data to a new laptop, or between Mac and Windows |
+| [RECOVERY.md](docs/RECOVERY.md) | restoring from a backup, and what to do if a computer is stolen |
 | [THREAT-MODEL.md](docs/THREAT-MODEL.md) | what is and is not protected |
 | [SECURITY-REVIEW.md](docs/SECURITY-REVIEW.md) | what was examined, what was fixed, what was accepted |
 | [LOCAL-AI.md](docs/LOCAL-AI.md) | running the assistant fully offline |
@@ -132,10 +133,10 @@ very welcome.
 
 ## Contributing
 
-Open source and meant to be forked. Run `pnpm verify` before a pull request: it
+It is open source and meant to be forked. Run `pnpm verify` before a pull request: it
 runs the typechecker, the region check, the frontend build, `cargo fmt`,
 `clippy` and the Rust tests. Decisions live in [docs/adr/](docs/adr/); if you
-change one, add a new note rather than editing history. See
+change one, add a new note instead of editing the old one. See
 [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
 
 Built with Tauri v2, Rust, React 19 and TypeScript, with SQLCipher for storage.
