@@ -1,26 +1,21 @@
 import { useMemo } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
-  Bar,
-  CartesianGrid,
   Cell,
-  ComposedChart,
-  Line,
   Pie,
   PieChart,
   ResponsiveContainer,
   Tooltip,
-  XAxis,
-  YAxis,
 } from "recharts";
 import { Panel, PanelBody, PanelHead } from "@/components/ui/panel";
-import { fmtAxis, fmtBps, fmtMajor, fmtMoney, minorToMajor } from "@/lib/money";
+import { fmtBps, fmtMajor, fmtMoney, minorToMajor } from "@/lib/money";
 import type { CashflowSummary, Category, Matrix, PeriodTotals, PlSummary } from "@/lib/types";
 import { InsightFeed } from "./InsightFeed";
 import { CategoryBadge } from "@/lib/categoryIcons";
 import { CategoryMatrix } from "./CategoryMatrix";
 import { cn } from "@/lib/utils";
 import { useT } from "@/lib/i18n";
+import { MonthKeptChart, YearRowsChart } from "./CashFlowCharts";
 
 
 export function CashFlowAnalytics({
@@ -78,16 +73,6 @@ export function CashFlowAnalytics({
     [yearly],
   );
 
-  const tip = {
-    contentStyle: {
-      background: "var(--surface)",
-      border: "1px solid var(--rule)",
-      borderRadius: 8,
-      fontSize: 12,
-    },
-    formatter: (v: unknown) => fmtMajor(Number(v)),
-  };
-
   return (
     <div className="space-y-5">
       <InsightFeed />
@@ -117,46 +102,7 @@ export function CashFlowAnalytics({
 
       <CategoryMatrix matrix={matrix} icons={icons} />
 
-      <Panel>
-        <PanelHead
-          label={t.ledger.analytics.monthByMonth}
-          aside={
-            <div className="flex gap-4">
-              <Key swatch="var(--positive)" label={t.ledger.analytics.in} />
-              <Key swatch="var(--ink-3)" label={t.ledger.analytics.out} />
-              <Key swatch="var(--brass)" label={t.ledger.analytics.kept} line />
-            </div>
-          }
-        />
-        <PanelBody className="pt-5 pr-3 pb-2 pl-1">
-          <div className="h-[260px] w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <ComposedChart data={monthlyData} margin={{ top: 4, right: 8, bottom: 0, left: 4 }}>
-                <CartesianGrid vertical={false} stroke="var(--rule)" />
-                <XAxis dataKey="label" axisLine={false} tickLine={false} tickMargin={10} />
-                <YAxis
-                  axisLine={false}
-                  tickLine={false}
-                  width={46}
-                  tickMargin={6}
-                  tickFormatter={fmtAxis}
-                />
-                <Tooltip cursor={{ fill: "var(--surface-hi)" }} {...tip} />
-                <Bar dataKey="income" name={t.ledger.analytics.in} fill="var(--positive)" radius={[3, 3, 0, 0]} />
-                <Bar dataKey="expense" name={t.ledger.analytics.out} fill="var(--ink-3)" radius={[3, 3, 0, 0]} />
-                <Line
-                  type="monotone"
-                  dataKey="net"
-                  name={t.ledger.analytics.kept}
-                  stroke="var(--brass)"
-                  strokeWidth={1.75}
-                  dot={false}
-                />
-              </ComposedChart>
-            </ResponsiveContainer>
-          </div>
-        </PanelBody>
-      </Panel>
+      <MonthKeptChart data={monthlyData} />
 
       <div className="grid grid-cols-1 gap-5 2xl:grid-cols-[3fr_2fr]">
         <Panel>
@@ -237,44 +183,7 @@ export function CashFlowAnalytics({
           </PanelBody>
         </Panel>
 
-        <Panel>
-          <PanelHead
-            label={t.ledger.analytics.yearOnYear}
-            aside={
-              <span className="text-[11px] text-ink-3">
-                {yearlyData.length < 2 ? t.ledger.analytics.oneYear : t.ledger.analytics.allData}
-              </span>
-            }
-          />
-          <PanelBody className="pt-5 pr-3 pb-2 pl-1">
-            <div className="h-[190px] w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <ComposedChart data={yearlyData} margin={{ top: 4, right: 8, bottom: 0, left: 4 }}>
-                  <CartesianGrid vertical={false} stroke="var(--rule)" />
-                  <XAxis dataKey="label" axisLine={false} tickLine={false} tickMargin={10} />
-                  <YAxis
-                    axisLine={false}
-                    tickLine={false}
-                    width={46}
-                    tickMargin={6}
-                    tickFormatter={fmtAxis}
-                  />
-                  <Tooltip cursor={{ fill: "var(--surface-hi)" }} {...tip} />
-                  <Bar dataKey="income" name={t.ledger.analytics.in} fill="var(--positive)" radius={[3, 3, 0, 0]} />
-                  <Bar dataKey="expense" name={t.ledger.analytics.out} fill="var(--ink-3)" radius={[3, 3, 0, 0]} />
-                  <Line
-                    type="monotone"
-                    dataKey="net"
-                    name={t.ledger.analytics.kept}
-                    stroke="var(--brass)"
-                    strokeWidth={1.75}
-                    dot={{ r: 2.5, strokeWidth: 0, fill: "var(--brass)" }}
-                  />
-                </ComposedChart>
-              </ResponsiveContainer>
-            </div>
-          </PanelBody>
-        </Panel>
+        <YearRowsChart data={yearlyData} />
       </div>
 
       {pl && pl.uncategorisedCount > 0 && (
@@ -311,17 +220,5 @@ function Kpi({
       </p>
       {sub && <p className="mt-1.5 text-[11px] text-ink-3">{sub}</p>}
     </div>
-  );
-}
-
-function Key({ swatch, label, line }: { swatch: string; label: string; line?: boolean }) {
-  return (
-    <span className="flex items-center gap-1.5 text-[11px] text-ink-3">
-      <span
-        className={cn("block rounded-full", line ? "h-[2px] w-3" : "size-2")}
-        style={{ background: swatch }}
-      />
-      {label}
-    </span>
   );
 }

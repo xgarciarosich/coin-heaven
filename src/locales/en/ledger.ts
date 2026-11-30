@@ -309,6 +309,9 @@ export const ledger = {
     yearOnYear: "Year on year",
     oneYear: "one year of data so far",
     allData: "all data",
+    keptNote: (avg: string) => `What you kept each month, with money in and out underneath. Dashed line: the average, ${avg}.`,
+    ofIncome: (pct: string) => `${pct} of income`,
+    lastYearMark: "The tick marks last year",
     uncategorised: (n: number) =>
       `${n} transaction${s(n)} in this period ${n === 1 ? "has" : "have"} no category, so ${n === 1 ? "it sits" : "they sit"} outside the breakdown above.`,
   },

@@ -10,6 +10,17 @@ export interface Release {
 
 export const RELEASES: readonly Release[] = [
   {
+    version: "1.4.2",
+    en: [
+      "Clearer charts on the Cash flow overview. Month by month now shows what you kept each month, with money in and out written underneath and a line for your average.",
+      "Year on year is a row per year: money in and out, a mark at last year's level, the change in percent, and what you kept.",
+    ],
+    es: [
+      "Gráficos más claros en el resumen de Flujo de caja. Mes a mes muestra lo que te ha sobrado cada mes, con lo que entra y sale escrito debajo y una línea con tu media.",
+      "Año a año es una fila por año: lo que entra y sale, una marca con el nivel del año anterior, el cambio en porcentaje y lo que te ha sobrado.",
+    ],
+  },
+  {
     version: "1.4.1",
     en: [
       "Security updates: a newer SQLite and SQLCipher under your encrypted database, and a fix in the Excel reader so a damaged file can no longer crash an import.",

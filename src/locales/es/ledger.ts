@@ -312,6 +312,9 @@ export const ledger: Dict["ledger"] = {
     yearOnYear: "Año a año",
     oneYear: "por ahora, solo hay un año de datos",
     allData: "todos los datos",
+    keptNote: (avg: string) => `Lo que te ha sobrado cada mes, con lo que entra y sale debajo. Línea discontinua: la media, ${avg}.`,
+    ofIncome: (pct: string) => `${pct} de lo que entra`,
+    lastYearMark: "La marca es el año anterior",
     uncategorised: (n) =>
       n === 1
         ? "Hay 1 movimiento sin categoría en este periodo, así que no entra en el desglose de arriba."
