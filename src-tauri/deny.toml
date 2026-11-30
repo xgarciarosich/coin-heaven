@@ -23,6 +23,10 @@ yanked = "deny"
 # below says why it is safe to carry and when to drop it.
 unmaintained = "all"
 ignore = [
+    # chrono: flagged unmaintained, with no replacement release yet. We use it
+    # for plain calendar dates on our own data and for rusqlite's date mapping;
+    # no known vulnerability. Revisit when a maintained fork or jiff support lands.
+    { id = "RUSTSEC-2026-0543", reason = "chrono: unmaintained only, no known vulnerability; used for dates on our own data" },
     # urlpattern -> unic-*. Reached only through tauri-utils, which uses it to
     # read this app's own tauri.conf.json / capabilities. No untrusted input.
     # Drop when tauri-utils moves off urlpattern 0.3.
@@ -62,6 +66,11 @@ allow = [
     "BSL-1.0",
     "MPL-2.0",
     "CDLA-Permissive-2.0",
+]
+# sqlcipher-src bundles SQLite (public domain, "blessing") and libtomcrypt
+# (WTFPL). Both are permissive; allowed for that crate alone.
+exceptions = [
+    { crate = "sqlcipher-src", allow = ["blessing", "WTFPL"] },
 ]
 
 [bans]

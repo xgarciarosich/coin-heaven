@@ -1,9 +1,9 @@
 [package]
 name = "coin-heaven"
-version = "1.4.0"
+version = "1.4.1"
 description = "Local-first wealth and real estate portfolio simulator"
 edition = "2024"
-rust-version = "1.88"
+rust-version = "1.89"
 license = "MIT"
 publish = false
 # Set to this project's GitHub address before the first release: the update
@@ -22,7 +22,7 @@ anyhow = "1.0.104"
 argon2 = "0.5.3"
 base64 = "0.23.1"
 bip39 = "2.2.2"
-calamine = { version = "0.37.0", features = ["dates"] }
+calamine = { version = "0.39.0", features = ["dates"] }
 chacha20poly1305 = "0.11.0"
 chrono = { version = "0.4.45", features = ["serde"] }
 csv = "1.4.0"
@@ -32,8 +32,8 @@ pdf-extract = "0.12.1"
 rand = "0.9.5"
 regex = "1.13.1"
 reqwest = { version = "0.13.4", default-features = false, features = ["rustls", "json", "charset", "http2"] }
-rusqlite = { version = "0.40.2", features = ["bundled-sqlcipher-vendored-openssl", "chrono", "serde_json"] }
-rusqlite_migration = "2.5.0"
+rusqlite = { version = "0.43.0", features = ["bundled-sqlcipher-vendored-openssl", "chrono", "serde_json"] }
+rusqlite_migration = "2.9.0"
 secrecy = "0.10.3"
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.151"

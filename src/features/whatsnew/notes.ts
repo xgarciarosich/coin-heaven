@@ -10,6 +10,15 @@ export interface Release {
 
 export const RELEASES: readonly Release[] = [
   {
+    version: "1.4.1",
+    en: [
+      "Security updates: a newer SQLite and SQLCipher under your encrypted database, and a fix in the Excel reader so a damaged file can no longer crash an import.",
+    ],
+    es: [
+      "Actualizaciones de seguridad: SQLite y SQLCipher más recientes bajo tu base de datos cifrada, y un arreglo en el lector de Excel para que un archivo dañado ya no pueda cerrar la importación.",
+    ],
+  },
+  {
     version: "1.4.0",
     en: [
       "Your year: a full-screen look back at the year, one card at a time, plus a one-page picture to save. Open it with “Your 2026” next to the year on the Cash flow overview.",

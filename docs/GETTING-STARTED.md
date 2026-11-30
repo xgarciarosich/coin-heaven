@@ -46,7 +46,7 @@ You need:
 | Tool | macOS | Windows |
 |---|---|---|
 | Node.js 22+ and pnpm | yes | yes |
-| Rust 1.88+ (`rustup`) | yes | yes |
+| Rust 1.89+ (`rustup`) | yes | yes |
 | Compiler tools | Xcode command line tools (`xcode-select --install`) | Visual Studio Build Tools with "Desktop development with C++", and Perl (for example Strawberry Perl) |
 | WebView | built in | WebView2 (included in current Windows) |
 

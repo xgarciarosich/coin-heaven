@@ -13,7 +13,7 @@ pnpm app:dev    # the real app, Rust backend included
 pnpm verify     # everything CI runs
 ```
 
-Needs Node 22+, pnpm, Rust 1.88+ and the platform build tools (Xcode command
+Needs Node 22+, pnpm, Rust 1.89+ and the platform build tools (Xcode command
 line tools on macOS, the MSVC build tools on Windows). The first Rust build
 compiles SQLCipher and OpenSSL from source and takes several minutes.
 

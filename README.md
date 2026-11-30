@@ -73,7 +73,7 @@ pnpm install
 pnpm app:dev      # the real app, Rust backend included
 ```
 
-You need Node 22+, pnpm, Rust 1.88+ and the platform build tools described in
+You need Node 22+, pnpm, Rust 1.89+ and the platform build tools described in
 the guide. The first build compiles SQLCipher and OpenSSL from source and takes
 several minutes.
 
